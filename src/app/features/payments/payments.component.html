@@ -1,0 +1,96 @@
+<div class="payments-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Paiements</h1>
+      <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">Suivi financier de la scolarité</p>
+    </div>
+    @if (auth.hasRole('admin')) {
+      <button (click)="showAddForm = !showAddForm" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Ajouter
+      </button>
+    }
+  </div>
+
+  <!-- Stats -->
+  <div class="pay-stats">
+    <div class="pay-stat pay-stat--green">
+      <div class="pay-stat__lbl">Payé</div>
+      <div class="pay-stat__num">{{ stats.totalPaid | number:'1.0-0' }} €</div>
+    </div>
+    <div class="pay-stat pay-stat--blue">
+      <div class="pay-stat__lbl">En attente</div>
+      <div class="pay-stat__num">{{ stats.totalPending | number:'1.0-0' }} €</div>
+    </div>
+    <div class="pay-stat pay-stat--red">
+      <div class="pay-stat__lbl">En retard</div>
+      <div class="pay-stat__num">{{ stats.totalOverdue | number:'1.0-0' }} €</div>
+    </div>
+    <div class="pay-stat pay-stat--gray">
+      <div class="pay-stat__lbl" style="color:var(--text-muted)">Total dû</div>
+      <div class="pay-stat__num">{{ stats.totalDue | number:'1.0-0' }} €</div>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  @if (showAddForm && auth.hasRole('admin')) {
+    <div class="form-card">
+      <h3 class="form-card__title">Nouveau paiement</h3>
+      <div class="form-grid">
+        <input type="text" [(ngModel)]="newPayment.label" class="form-control" placeholder="Libellé *" />
+        <input type="number" [(ngModel)]="newPayment.amount" class="form-control" placeholder="Montant (€)" />
+        <select [(ngModel)]="newPayment.category" class="form-control">
+          <option value="">Catégorie</option>
+          <option value="scolarite">Scolarité</option>
+          <option value="cantine">Cantine</option>
+          <option value="transport">Transport</option>
+          <option value="activite">Activité</option>
+          <option value="autre">Autre</option>
+        </select>
+        <input type="date" [(ngModel)]="newPayment.dueDate" class="form-control" />
+        <input type="text" [(ngModel)]="newPayment.description" class="form-control" placeholder="Description" style="grid-column: span 2" />
+      </div>
+      <div class="form-footer">
+        <button (click)="showAddForm = false" class="btn btn-secondary btn-sm">Annuler</button>
+        <button (click)="addPayment()" class="btn btn-primary btn-sm">Créer</button>
+      </div>
+    </div>
+  }
+
+  <!-- Liste des paiements -->
+  <div class="payment-list">
+    @for (payment of payments; track payment.id) {
+      <div class="payment-card payment-card--{{ payment.status }}">
+        <div class="payment-card__icon">{{ categoryIcon(payment.category) }}</div>
+        <div class="payment-card__info">
+          <div class="payment-card__top">
+            <span class="payment-card__label">{{ payment.label }}</span>
+            <span class="badge" [ngClass]="statusBadge(payment.status)">{{ statusLabel(payment.status) }}</span>
+          </div>
+          @if (payment.description) {
+            <div class="payment-card__desc">{{ payment.description }}</div>
+          }
+          <div class="payment-card__date">Échéance : {{ formatDate(payment.dueDate) }}</div>
+          @if (payment.paidDate) {
+            <div class="payment-card__paid-date">✓ Payé le {{ formatDate(payment.paidDate) }}</div>
+          }
+        </div>
+        <div class="payment-card__right">
+          <div>
+            <div class="payment-card__amount">{{ payment.amount | number:'1.0-0' }} €</div>
+            @if (payment.status === 'partial' && payment.paidAmount) {
+              <div class="payment-card__partial">{{ payment.paidAmount }}€ versés</div>
+            }
+          </div>
+          @if (auth.hasRole('admin') && payment.status !== 'paid') {
+            <button (click)="markAsPaid(payment.id)" class="btn btn-primary btn-sm">
+              Marquer payé
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

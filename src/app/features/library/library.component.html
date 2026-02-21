@@ -1,0 +1,109 @@
+<div class="library-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Bibliothèque</h1>
+      <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">{{ books.length }} ouvrage(s)</p>
+    </div>
+    @if (auth.hasRole('admin')) {
+      <button (click)="showAddForm.set(!showAddForm())" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Ajouter un livre
+      </button>
+    }
+  </div>
+
+  <!-- Mes emprunts -->
+  @if (!auth.hasRole('admin') && myBorrowedBooks.length > 0) {
+    <div class="borrows-alert">
+      <div class="borrows-alert__title">📖 Mes emprunts en cours</div>
+      @for (book of myBorrowedBooks; track book.id) {
+        <div class="borrow-item">
+          <div>
+            <div class="borrow-item__title">{{ book.title }}</div>
+            <div class="borrow-item__date">À rendre le {{ formatDate(book.returnDate) }}</div>
+          </div>
+          <button (click)="returnBook(book.id)" class="btn btn-secondary btn-sm">Rendre</button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Formulaire ajout -->
+  @if (showAddForm() && auth.hasRole('admin')) {
+    <div class="form-card">
+      <h3 class="form-card__title">Nouveau livre</h3>
+      <div class="form-grid">
+        <input type="text" [(ngModel)]="newBook.title" class="form-control" placeholder="Titre *" />
+        <input type="text" [(ngModel)]="newBook.author" class="form-control" placeholder="Auteur *" />
+        <input type="text" [(ngModel)]="newBook.isbn" class="form-control" placeholder="ISBN" />
+        <select [(ngModel)]="newBook.category" class="form-control">
+          @for (cat of categories.slice(1); track cat.value) {
+            <option [value]="cat.value">{{ cat.label }}</option>
+          }
+        </select>
+        <input type="number" [(ngModel)]="newBook.totalCopies" class="form-control" placeholder="Nb exemplaires" />
+        <input type="number" [(ngModel)]="newBook.year" class="form-control" placeholder="Année" />
+        <textarea [(ngModel)]="newBook.description" class="form-control" rows="2" style="resize:none;grid-column:span 2" placeholder="Description"></textarea>
+      </div>
+      <div class="form-footer">
+        <button (click)="showAddForm.set(false)" class="btn btn-secondary btn-sm">Annuler</button>
+        <button (click)="addBook()" class="btn btn-primary btn-sm">Ajouter</button>
+      </div>
+    </div>
+  }
+
+  <!-- Filtres -->
+  <div class="lib-filters">
+    <div class="search-wrap">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+      <input type="text" class="search-input" placeholder="Rechercher titre, auteur..."
+        [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" />
+    </div>
+    <select class="form-control" style="width:auto"
+      [value]="selectedCategory()" (change)="selectedCategory.set($any($event.target).value)">
+      @for (cat of categories; track cat.value) {
+        <option [value]="cat.value">{{ cat.label }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- Grille -->
+  <div class="books-grid">
+    @for (book of books; track book.id) {
+      <div class="book-card">
+        <div class="book-cover" [ngClass]="getCoverColor(book)">
+          <span class="book-cover__status">
+            <span class="badge" [ngClass]="statusBadge(book.status)">{{ statusLabel(book.status) }}</span>
+          </span>
+          <div class="book-cover__title">{{ book.title }}</div>
+          <div class="book-cover__author">{{ book.author }}</div>
+        </div>
+        <div class="book-body">
+          <div class="book-body__tags">
+            <span class="badge badge-primary" style="font-size:0.7rem">{{ categoryLabel(book.category) }}</span>
+            <span style="font-size:0.72rem;color:var(--text-muted)">{{ book.year }}</span>
+          </div>
+          <div class="book-body__desc">{{ book.description }}</div>
+          <div class="book-body__footer">
+            <span class="book-body__copies">{{ book.availableCopies }}/{{ book.totalCopies }} dispo.</span>
+            @if (!auth.hasRole('admin') && book.status === 'available') {
+              <button (click)="borrow(book.id)" class="btn btn-primary btn-sm">Emprunter</button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (books.length === 0) {
+    <div class="empty-state card">
+      <span class="icon">📭</span>
+      <h3>Aucun livre trouvé</h3>
+      <button (click)="searchQuery.set(''); selectedCategory.set('all')" class="btn btn-secondary btn-sm" style="margin-top:0.75rem">
+        Réinitialiser
+      </button>
+    </div>
+  }
+</div>

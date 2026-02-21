@@ -1,0 +1,107 @@
+<div class="messages-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Messagerie</h1>
+      @if (unreadCount > 0) {
+        <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">
+          <span style="color:var(--primary);font-weight:600">{{ unreadCount }}</span> message(s) non lu(s)
+        </p>
+      }
+    </div>
+    @if (auth.hasRole('admin')) {
+      <button (click)="showCompose.set(!showCompose())" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        Nouveau message
+      </button>
+    }
+  </div>
+
+  <!-- Formulaire composition -->
+  @if (showCompose() && auth.hasRole('admin')) {
+    <div class="form-card">
+      <h3 class="form-card__title">Nouveau message</h3>
+      <div class="form-grid-2">
+        <input type="text" [(ngModel)]="newMessage.subject" class="form-control" placeholder="Objet *" />
+        <select [(ngModel)]="newMessage.type" class="form-control">
+          <option value="announcement">Annonce (tous)</option>
+          <option value="notification">Notification</option>
+          <option value="private">Message privé</option>
+        </select>
+      </div>
+      <textarea [(ngModel)]="newMessage.content" class="form-control" style="margin-top:0.75rem;resize:none" rows="5" placeholder="Votre message..."></textarea>
+      <div class="form-footer">
+        <button (click)="showCompose.set(false)" class="btn btn-secondary btn-sm">Annuler</button>
+        <button (click)="send()" class="btn btn-primary btn-sm">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          Envoyer
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Layout -->
+  <div class="messages-layout">
+
+    <!-- Liste des messages -->
+    <div class="msg-list-panel">
+      @for (msg of messages; track msg.id) {
+        <button class="msg-item"
+          [class.msg-item--active]="selectedMessage()?.id === msg.id"
+          (click)="select(msg)">
+          <div class="avatar avatar-sm" style="background:linear-gradient(135deg,#818cf8,#4f46e5);flex-shrink:0">
+            {{ msg.senderName[0] }}
+          </div>
+          <div class="msg-item__body">
+            <div class="msg-item__row1">
+              <span class="msg-item__sender">{{ msg.senderName }}</span>
+              <div style="display:flex;align-items:center;gap:0.375rem">
+                @if (!msg.isRead) { <div class="msg-item__dot"></div> }
+                <span class="msg-item__time">{{ formatDate(msg.date) }}</span>
+              </div>
+            </div>
+            <div class="msg-item__subject" [class.unread]="!msg.isRead">{{ msg.subject }}</div>
+            <div class="msg-item__preview">{{ msg.content }}</div>
+          </div>
+        </button>
+      }
+    </div>
+
+    <!-- Détail du message -->
+    @if (selectedMessage()) {
+      @let msg = selectedMessage()!;
+      <div class="msg-detail">
+        <div class="msg-detail__header">
+          <div class="msg-detail__top">
+            <h2 class="msg-detail__subject">{{ msg.subject }}</h2>
+            <span class="badge" [ngClass]="typeBadge(msg.type)">{{ typeLabel(msg.type) }}</span>
+          </div>
+          <div class="msg-detail__sender">
+            <div class="avatar avatar-md" style="background:linear-gradient(135deg,#818cf8,#4f46e5)">
+              {{ msg.senderName[0] }}
+            </div>
+            <div class="msg-detail__sender-info">
+              <div class="msg-detail__sender-name">{{ msg.senderName }}</div>
+              <div class="msg-detail__sender-date">{{ formatFullDate(msg.date) }}</div>
+            </div>
+          </div>
+          @if (msg.tags && msg.tags.length > 0) {
+            <div class="msg-detail__tags">
+              @for (tag of msg.tags; track tag) {
+                <span class="msg-detail__tag"># {{ tag }}</span>
+              }
+            </div>
+          }
+        </div>
+        <div class="msg-detail__body">{{ msg.content }}</div>
+      </div>
+    } @else {
+      <div class="msg-empty">
+        <div class="msg-empty__icon">✉️</div>
+        <div class="msg-empty__title">Sélectionnez un message</div>
+        <div class="msg-empty__sub">Cliquez sur un message pour le lire</div>
+      </div>
+    }
+  </div>
+</div>

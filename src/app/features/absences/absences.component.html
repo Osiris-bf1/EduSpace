@@ -1,0 +1,103 @@
+<div class="absences-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Absences & Retards</h1>
+      <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">Suivi de l'assiduité</p>
+    </div>
+    @if (auth.hasRole('admin')) {
+      <button (click)="showAddForm = !showAddForm" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Ajouter
+      </button>
+    }
+  </div>
+
+  <!-- Stats -->
+  <div class="absences-stats">
+    <div class="abs-stat">
+      <div class="abs-stat__num">{{ stats.total }}</div>
+      <div class="abs-stat__lbl">Total</div>
+    </div>
+    <div class="abs-stat">
+      <div class="abs-stat__num" style="color:var(--success)">{{ stats.justified }}</div>
+      <div class="abs-stat__lbl">Justifiées</div>
+    </div>
+    <div class="abs-stat">
+      <div class="abs-stat__num" style="color:var(--danger)">{{ stats.unjustified }}</div>
+      <div class="abs-stat__lbl">Non justifiées</div>
+    </div>
+    <div class="abs-stat">
+      <div class="abs-stat__num" style="color:var(--warning)">{{ stats.pending }}</div>
+      <div class="abs-stat__lbl">En attente</div>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  @if (showAddForm && auth.hasRole('admin')) {
+    <div class="form-card">
+      <h3 class="form-card__title">Nouvelle absence</h3>
+      <div class="form-grid">
+        <input type="date" [(ngModel)]="newAbsence.date" class="form-control" />
+        <select [(ngModel)]="newAbsence.type" class="form-control">
+          <option value="">Type *</option>
+          <option value="absence">Absence</option>
+          <option value="retard">Retard</option>
+        </select>
+        <input type="time" [(ngModel)]="newAbsence.startTime" class="form-control" placeholder="Début" />
+        <input type="time" [(ngModel)]="newAbsence.endTime" class="form-control" placeholder="Fin" />
+        <input type="text" [(ngModel)]="newAbsence.subject" class="form-control" placeholder="Matière" />
+        <input type="text" [(ngModel)]="newAbsence.reason" class="form-control" placeholder="Motif" />
+      </div>
+      <div class="form-footer">
+        <button (click)="showAddForm = false" class="btn btn-secondary btn-sm">Annuler</button>
+        <button (click)="addAbsence()" class="btn btn-primary btn-sm">Enregistrer</button>
+      </div>
+    </div>
+  }
+
+  <!-- Liste -->
+  <div class="absence-list">
+    @for (absence of absences; track absence.id) {
+      <div class="absence-card">
+        <div class="absence-card__icon"
+          [class.absence-card__icon--absence]="absence.type === 'absence'"
+          [class.absence-card__icon--retard]="absence.type === 'retard'">
+          {{ absence.type === 'absence' ? '🚫' : '⏰' }}
+        </div>
+        <div class="absence-card__body">
+          <div class="absence-card__top">
+            <span class="absence-card__type">{{ typeLabel(absence.type) }}</span>
+            <span class="badge" [ngClass]="statusBadge(absence.status)">{{ statusLabel(absence.status) }}</span>
+          </div>
+          <div class="absence-card__date">{{ formatDate(absence.date) }}</div>
+          @if (absence.startTime) {
+            <div class="absence-card__detail">{{ absence.startTime }} — {{ absence.endTime }}{{ absence.subject ? ' · ' + absence.subject : '' }}</div>
+          }
+          @if (absence.reason) {
+            <div class="absence-card__reason">"{{ absence.reason }}"</div>
+          }
+        </div>
+        @if (auth.hasRole('admin') && absence.status === 'pending') {
+          <div class="absence-card__actions">
+            <button (click)="justify(absence.id, 'Justifiée par l\'administration')" class="btn-justify">
+              Justifier
+            </button>
+            <button (click)="absenceService.update(absence.id, 'unjustified')" class="btn-reject">
+              Refuser
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (absences.length === 0) {
+      <div class="empty-state card">
+        <span class="icon">✅</span>
+        <h3>Parfaite assiduité !</h3>
+        <p>Aucune absence enregistrée cette période.</p>
+      </div>
+    }
+  </div>
+</div>

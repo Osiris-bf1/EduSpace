@@ -1,0 +1,281 @@
+<div class="grades-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Notes & Résultats</h1>
+      <p class="page-subtitle">Année 2024-2025</p>
+    </div>
+    <select [(ngModel)]="selectedPeriod" class="form-control" style="width:auto">
+      @for (p of periods; track p) { <option [value]="p">{{ p }}</option> }
+    </select>
+  </div>
+
+  <!-- ===== ADMIN VIEW ===== -->
+  @if (auth.hasRole('admin')) {
+
+    <!-- Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'saisie'" (click)="activeTab.set('saisie')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+        Saisie des notes
+      </button>
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'config'" (click)="activeTab.set('config')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        Configuration des pondérations
+      </button>
+    </div>
+
+    <!-- === Tab : Saisie des notes === -->
+    @if (activeTab() === 'saisie') {
+
+      <div class="entry-toolbar">
+        <div class="entry-toolbar__left">
+          <label class="form-label" style="margin:0;white-space:nowrap">Élève :</label>
+          <select [(ngModel)]="selectedStudentId" class="form-control" style="width:auto">
+            @for (s of availableStudents; track s.id) {
+              <option [value]="s.id">{{ s.firstName }} {{ s.lastName }}{{ s.class ? ' — ' + s.class : '' }}</option>
+            }
+          </select>
+        </div>
+        <div class="entry-toolbar__avg">
+          Moyenne générale :
+          <strong [style.color]="gradeColorHex(adminOverallAverage)">{{ adminOverallAverage }}/20</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="grade-table">
+          <thead>
+            <tr>
+              <th class="th-subject">Matière</th>
+              <th>
+                {{ gradeConfigService.config().note1Label }}
+                <span class="th-weight">({{ gradeConfigService.config().note1Weight }}%)</span>
+              </th>
+              <th>
+                {{ gradeConfigService.config().note2Label }}
+                <span class="th-weight">({{ gradeConfigService.config().note2Weight }}%)</span>
+              </th>
+              <th>
+                {{ gradeConfigService.config().examLabel }}
+                <span class="th-weight">({{ gradeConfigService.config().examWeight }}%)</span>
+              </th>
+              <th class="th-avg">Moyenne</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of adminEntries; track entry.id) {
+              @let avg = calcAvg(entry);
+              <tr>
+                <td class="td-subject">{{ entry.subject }}</td>
+                <td class="td-note">
+                  <input type="number" class="note-input"
+                    [value]="entry.note1 ?? ''"
+                    (change)="updateNote(entry, 'note1', $any($event.target).value)"
+                    min="0" max="20" step="0.25" placeholder="—" />
+                </td>
+                <td class="td-note">
+                  <input type="number" class="note-input"
+                    [value]="entry.note2 ?? ''"
+                    (change)="updateNote(entry, 'note2', $any($event.target).value)"
+                    min="0" max="20" step="0.25" placeholder="—" />
+                </td>
+                <td class="td-note">
+                  <input type="number" class="note-input"
+                    [value]="entry.exam ?? ''"
+                    (change)="updateNote(entry, 'exam', $any($event.target).value)"
+                    min="0" max="20" step="0.25" placeholder="—" />
+                </td>
+                <td class="td-avg">
+                  <span class="avg-chip" [ngClass]="gradeLabel(avg)" [style.color]="gradeColorHex(avg)">
+                    {{ avg !== null ? avg + '/20' : '—' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <!-- === Tab : Configuration === -->
+    @if (activeTab() === 'config') {
+      <div class="config-panel">
+        <div class="config-panel__intro">
+          <h3 class="config-panel__title">Pondération des notes</h3>
+          <p class="config-panel__desc">
+            Configurez le poids de chaque évaluation dans le calcul de la moyenne.
+            La somme des trois pourcentages doit être égale à <strong>100%</strong>.
+          </p>
+        </div>
+
+        <div class="config-rows">
+          <!-- Note 1 -->
+          <div class="config-row">
+            <div class="config-row__icon config-row__icon--1">D1</div>
+            <div class="config-row__fields">
+              <div>
+                <label class="form-label">Libellé de la 1ère note</label>
+                <input type="text" [(ngModel)]="configEdit.note1Label" class="form-control" placeholder="ex: Devoir 1" />
+              </div>
+              <div class="config-row__weight">
+                <label class="form-label">Poids</label>
+                <div class="weight-field">
+                  <input type="number" [(ngModel)]="configEdit.note1Weight" class="form-control" min="0" max="100" />
+                  <span class="weight-pct">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Note 2 -->
+          <div class="config-row">
+            <div class="config-row__icon config-row__icon--2">D2</div>
+            <div class="config-row__fields">
+              <div>
+                <label class="form-label">Libellé de la 2ème note</label>
+                <input type="text" [(ngModel)]="configEdit.note2Label" class="form-control" placeholder="ex: Devoir 2" />
+              </div>
+              <div class="config-row__weight">
+                <label class="form-label">Poids</label>
+                <div class="weight-field">
+                  <input type="number" [(ngModel)]="configEdit.note2Weight" class="form-control" min="0" max="100" />
+                  <span class="weight-pct">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exam -->
+          <div class="config-row">
+            <div class="config-row__icon config-row__icon--3">EX</div>
+            <div class="config-row__fields">
+              <div>
+                <label class="form-label">Libellé de l'examen</label>
+                <input type="text" [(ngModel)]="configEdit.examLabel" class="form-control" placeholder="ex: Examen" />
+              </div>
+              <div class="config-row__weight">
+                <label class="form-label">Poids</label>
+                <div class="weight-field">
+                  <input type="number" [(ngModel)]="configEdit.examWeight" class="form-control" min="0" max="100" />
+                  <span class="weight-pct">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual weight bar -->
+        <div class="sum-bar">
+          <div class="sum-bar__track">
+            <div class="sum-bar__fill sum-bar__fill--1" [style.width.%]="configEdit.note1Weight"></div>
+            <div class="sum-bar__fill sum-bar__fill--2" [style.width.%]="configEdit.note2Weight"></div>
+            <div class="sum-bar__fill sum-bar__fill--3" [style.width.%]="configEdit.examWeight"></div>
+          </div>
+          <div class="sum-bar__labels">
+            <span>{{ configEdit.note1Label }} : {{ configEdit.note1Weight }}%</span>
+            <span>{{ configEdit.note2Label }} : {{ configEdit.note2Weight }}%</span>
+            <span>{{ configEdit.examLabel }} : {{ configEdit.examWeight }}%</span>
+          </div>
+          <div class="sum-indicator"
+            [class.sum-indicator--ok]="configSum === 100"
+            [class.sum-indicator--err]="configSum !== 100">
+            Total : {{ configSum }}%
+            @if (configSum === 100) { <span>✓ OK</span> } @else { <span>≠ 100%</span> }
+          </div>
+        </div>
+
+        @if (configError()) {
+          <div class="alert-error">{{ configError() }}</div>
+        }
+        @if (configSaved()) {
+          <div class="alert-success">✓ Configuration enregistrée avec succès !</div>
+        }
+
+        <div class="config-actions">
+          <button (click)="resetConfig()" class="btn btn-secondary">Réinitialiser</button>
+          <button (click)="saveConfig()" class="btn btn-primary" [disabled]="configSum !== 100">
+            Enregistrer la configuration
+          </button>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ===== STUDENT / PARENT VIEW ===== -->
+  @if (!auth.hasRole('admin')) {
+
+    <!-- Banner -->
+    <div class="grades-banner">
+      <div>
+        <div class="grades-banner__label">Moyenne générale · {{ selectedPeriod }}</div>
+        <div>
+          <span class="grades-banner__value">{{ overallAverage }}</span>
+          <span class="grades-banner__suffix">/20</span>
+        </div>
+      </div>
+      <div class="grades-banner__info">
+        <p>{{ studentEntries.length }} matière{{ studentEntries.length > 1 ? 's' : '' }}</p>
+        <p>{{ selectedPeriod }}</p>
+      </div>
+      <span class="grades-banner__deco">📊</span>
+    </div>
+
+    <!-- Ponderation info -->
+    <div class="ponder-info">
+      <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Pondération appliquée :
+      {{ gradeConfigService.config().note1Label }} {{ gradeConfigService.config().note1Weight }}%
+      · {{ gradeConfigService.config().note2Label }} {{ gradeConfigService.config().note2Weight }}%
+      · {{ gradeConfigService.config().examLabel }} {{ gradeConfigService.config().examWeight }}%
+    </div>
+
+    @if (studentEntries.length === 0) {
+      <div class="empty-state card">
+        <span class="icon">📭</span>
+        <h3>Aucune note disponible</h3>
+        <p>Aucune note n'a été saisie pour {{ selectedPeriod }}</p>
+      </div>
+    } @else {
+      <div class="student-grades">
+        @for (entry of studentEntries; track entry.id) {
+          @let avg = calcAvg(entry);
+          <div class="sg-card">
+            <div class="sg-card__header">
+              <span class="sg-card__subject">{{ entry.subject }}</span>
+              @if (entry.teacher) {
+                <span class="sg-card__teacher">{{ entry.teacher }}</span>
+              }
+              @if (avg !== null) {
+                <span class="sg-avg" [ngClass]="gradeLabel(avg)" [style.color]="gradeColorHex(avg)">
+                  Moy. {{ avg }}/20
+                </span>
+              }
+            </div>
+            <div class="sg-notes">
+              <div class="sg-note">
+                <span class="sg-note__label">{{ gradeConfigService.config().note1Label }}</span>
+                <span class="sg-note__val" [style.color]="gradeColorHex(entry.note1 !== undefined ? entry.note1 : null)">
+                  {{ entry.note1 !== undefined ? entry.note1 + '/20' : '—' }}
+                </span>
+              </div>
+              <div class="sg-note">
+                <span class="sg-note__label">{{ gradeConfigService.config().note2Label }}</span>
+                <span class="sg-note__val" [style.color]="gradeColorHex(entry.note2 !== undefined ? entry.note2 : null)">
+                  {{ entry.note2 !== undefined ? entry.note2 + '/20' : '—' }}
+                </span>
+              </div>
+              <div class="sg-note">
+                <span class="sg-note__label">{{ gradeConfigService.config().examLabel }}</span>
+                <span class="sg-note__val" [style.color]="gradeColorHex(entry.exam !== undefined ? entry.exam : null)">
+                  {{ entry.exam !== undefined ? entry.exam + '/20' : '—' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

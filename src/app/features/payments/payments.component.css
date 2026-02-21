@@ -1,0 +1,74 @@
+/* ===== PAGE ===== */
+.payments-page { padding: 2rem; animation: fadeIn 0.25s ease; }
+@media (max-width: 768px) { .payments-page { padding: 1rem; } }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; flex-wrap: wrap; }
+
+/* ===== STATS ===== */
+.pay-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+@media (max-width: 768px) { .pay-stats { grid-template-columns: repeat(2, 1fr); } }
+
+.pay-stat {
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  color: white;
+  box-shadow: var(--shadow-md);
+}
+.pay-stat--green  { background: linear-gradient(135deg, #34d399, #10b981); }
+.pay-stat--blue   { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+.pay-stat--red    { background: linear-gradient(135deg, #f87171, #ef4444); }
+.pay-stat--gray   { background: white; color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.pay-stat__lbl { font-size: 0.75rem; font-weight: 500; opacity: 0.8; margin-bottom: 0.375rem; }
+.pay-stat__num { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; }
+
+/* ===== FORM ===== */
+.form-card { background: white; border-radius: var(--radius); border: 2px solid #c7d2fe; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+.form-card__title { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
+.form-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+
+/* ===== PAYMENT CARDS ===== */
+.payment-list { display: flex; flex-direction: column; gap: 0.875rem; }
+.payment-card {
+  background: white;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-left: 4px solid;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--transition);
+  flex-wrap: wrap;
+}
+.payment-card:hover { box-shadow: var(--shadow-md); }
+.payment-card--paid    { border-left-color: var(--success); }
+.payment-card--pending { border-left-color: var(--info); }
+.payment-card--overdue { border-left-color: var(--danger); }
+.payment-card--partial { border-left-color: var(--warning); }
+
+.payment-card__icon {
+  width: 48px; height: 48px;
+  background: var(--bg);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+.payment-card__info { flex: 1; min-width: 0; }
+.payment-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.25rem; }
+.payment-card__label { font-size: 0.9375rem; font-weight: 600; color: var(--text); }
+.payment-card__desc { font-size: 0.8125rem; color: var(--text-muted); }
+.payment-card__date { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.375rem; }
+.payment-card__paid-date { font-size: 0.8rem; color: var(--success); }
+
+.payment-card__right { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
+.payment-card__amount { font-size: 1.5rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.payment-card__partial { font-size: 0.8rem; color: var(--warning); }

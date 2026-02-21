@@ -1,0 +1,197 @@
+<div class="schedule-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Emploi du temps</h1>
+      <p class="page-header__subtitle">{{ selectedClass }}</p>
+    </div>
+    <div class="page-header__actions">
+      @if (auth.hasRole('admin')) {
+        <select [(ngModel)]="selectedClass" class="form-control" style="width:auto">
+          @for (cls of availableClasses; track cls) {
+            <option [value]="cls">{{ cls }}</option>
+          }
+        </select>
+        <button (click)="showAddForm = !showAddForm" class="btn btn-primary">
+          <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Ajouter un cours
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Navigation semaine -->
+  <div class="week-nav">
+    <button class="week-nav__btn" (click)="prevWeek()" title="Semaine précédente">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+
+    <span class="week-nav__label">{{ weekLabel }}</span>
+
+    <button class="week-nav__btn" (click)="nextWeek()" title="Semaine suivante">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <button class="week-nav__today" [class.disabled]="isCurrentWeek" (click)="goToToday()">
+      Aujourd'hui
+    </button>
+  </div>
+
+  <!-- Bannière semaine passée -->
+  @if (weekOffset() < 0) {
+    <div class="week-past-banner">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Vous consultez une semaine passée
+    </div>
+  }
+  @if (weekOffset() > 0) {
+    <div class="week-past-banner" style="background:#eff6ff;border-color:#93c5fd;color:#1e40af">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Vous consultez une semaine à venir
+    </div>
+  }
+
+  <!-- Formulaire d'ajout (admin) -->
+  @if (showAddForm && auth.hasRole('admin')) {
+    <div class="form-card">
+      <h3 class="form-card__title">Nouveau créneau</h3>
+      <div class="form-grid">
+        <div>
+          <label class="form-label">Jour *</label>
+          <select [(ngModel)]="newSlot.day" class="form-control">
+            <option value="">Choisir...</option>
+            @for (d of days; track d) { <option [value]="d">{{ d }}</option> }
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Heure début *</label>
+          <input type="time" [(ngModel)]="newSlot.startTime" class="form-control" />
+        </div>
+        <div>
+          <label class="form-label">Heure fin *</label>
+          <input type="time" [(ngModel)]="newSlot.endTime" class="form-control" />
+        </div>
+        <div>
+          <label class="form-label">Matière *</label>
+          <input type="text" [(ngModel)]="newSlot.subject" class="form-control" placeholder="Ex: Mathématiques" />
+        </div>
+        <div>
+          <label class="form-label">Professeur</label>
+          <input type="text" [(ngModel)]="newSlot.teacher" class="form-control" placeholder="Ex: M. Dupont" />
+        </div>
+        <div>
+          <label class="form-label">Salle</label>
+          <input type="text" [(ngModel)]="newSlot.room" class="form-control" placeholder="Ex: Salle 101" />
+        </div>
+      </div>
+      <div class="color-picker">
+        <span class="color-picker__label">Couleur :</span>
+        @for (color of COLORS; track color) {
+          <button class="color-dot"
+            [style.background]="color"
+            [class.color-dot--selected]="newSlot.color === color"
+            (click)="newSlot.color = color">
+          </button>
+        }
+      </div>
+      <div class="form-footer">
+        <button (click)="showAddForm = false" class="btn btn-secondary btn-sm">Annuler</button>
+        <button (click)="addSlot()" class="btn btn-primary btn-sm">Ajouter le cours</button>
+      </div>
+    </div>
+  }
+
+  <!-- ===== VUE DESKTOP ===== -->
+  <div class="desktop-only">
+    <div class="schedule-wrapper">
+      <!-- En-tête avec les jours + dates -->
+      <div class="schedule-header">
+        <div class="schedule-header__time"></div>
+        @for (wd of weekDays; track wd.day) {
+          <div class="schedule-header__day" [class.today]="wd.isToday">
+            <div class="schedule-header__day-name">{{ wd.day }}</div>
+            @if (wd.isToday) {
+              <div class="schedule-header__day-date">
+                <span>{{ wd.date.getDate() }}</span>
+              </div>
+            } @else {
+              <div class="schedule-header__day-date">{{ wd.date.getDate() }}</div>
+            }
+            <div style="font-size:0.67rem;color:var(--text-muted);text-transform:capitalize">
+              {{ wd.date.toLocaleDateString('fr-FR', { month: 'short' }) }}
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Corps : lignes horaires -->
+      <div class="schedule-body">
+        @for (time of timeSlots; track time) {
+          <div class="schedule-row">
+            <div class="schedule-row__time">{{ time }}</div>
+            @for (wd of weekDays; track wd.day) {
+              <div class="schedule-row__cell">
+                @let slot = getSlotAt(wd.day, time);
+                @if (slot) {
+                  <div class="slot"
+                    [style.background-color]="slot.color + '18'"
+                    [style.border-left-color]="slot.color"
+                    [style.min-height.px]="getSlotHeight(slot) * 60 - 4">
+                    <div class="slot__subject" [style.color]="slot.color">{{ slot.subject }}</div>
+                    <div class="slot__teacher">{{ slot.teacher }}</div>
+                    <div class="slot__room">{{ slot.room }}</div>
+                    @if (auth.hasRole('admin')) {
+                      <button class="slot__del" (click)="deleteSlot(slot.id)">×</button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VUE MOBILE ===== -->
+  <div class="mobile-only">
+    <div class="mobile-schedule">
+      @for (wd of weekDays; track wd.day) {
+        @let slots = getSlotsForDay(wd.day);
+        <div class="day-card">
+          <div class="day-card__header" [class.today-header]="wd.isToday">
+            <div class="day-card__name">{{ wd.day }}</div>
+            @if (wd.isToday) { <span class="today-pill">Aujourd'hui</span> }
+            <div class="day-card__date">{{ formatDayDate(wd.date) }}</div>
+          </div>
+          @if (slots.length === 0) {
+            <div style="padding:1rem 1.25rem;font-size:0.8125rem;color:var(--text-muted);text-align:center">
+              Pas de cours ce jour
+            </div>
+          } @else {
+            <div class="slot-list">
+              @for (slot of slots; track slot.id) {
+                <div class="slot-mobile" [style.background-color]="slot.color + '12'" [style.border-left-color]="slot.color">
+                  <div class="slot-mobile__time">
+                    <div class="slot-mobile__h">{{ slot.startTime }}</div>
+                    <div class="slot-mobile__end">{{ slot.endTime }}</div>
+                  </div>
+                  <div class="slot-mobile__info">
+                    <div class="slot-mobile__subject" [style.color]="slot.color">{{ slot.subject }}</div>
+                    <div class="slot-mobile__meta">{{ slot.teacher }}{{ slot.room ? ' · ' + slot.room : '' }}</div>
+                  </div>
+                  @if (auth.hasRole('admin')) {
+                    <button (click)="deleteSlot(slot.id)" class="btn-icon" style="flex-shrink:0">
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

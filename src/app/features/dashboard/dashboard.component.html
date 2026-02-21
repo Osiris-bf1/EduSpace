@@ -1,0 +1,206 @@
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <h1 class="dash-greeting">Bonjour, {{ auth.currentUser()?.firstName }} 👋</h1>
+    <p class="dash-date">
+      {{ auth.currentUser()?.class ? auth.currentUser()?.class + ' — ' : '' }}{{ today }}
+    </p>
+  </div>
+
+  <!-- ===== VUE ADMIN ===== -->
+  @if (auth.hasRole('admin')) {
+    <div class="stats-grid" style="margin-bottom:1.75rem">
+      <div class="stat-box gradient stat-box--indigo">
+        <span class="stat-box__icon">👥</span>
+        <div class="stat-box__number">{{ adminStats.students }}</div>
+        <div class="stat-box__label">Élèves inscrits</div>
+      </div>
+      <div class="stat-box gradient stat-box--emerald">
+        <span class="stat-box__icon">💳</span>
+        <div class="stat-box__number">{{ adminStats.totalPayments }}</div>
+        <div class="stat-box__label">Paiements</div>
+      </div>
+      <div class="stat-box gradient stat-box--amber">
+        <span class="stat-box__icon">⚠️</span>
+        <div class="stat-box__number">{{ adminStats.pendingAbsences }}</div>
+        <div class="stat-box__label">Absences en attente</div>
+      </div>
+      <div class="stat-box gradient stat-box--rose">
+        <span class="stat-box__icon">✉️</span>
+        <div class="stat-box__number">{{ adminStats.totalMessages }}</div>
+        <div class="stat-box__label">Messages</div>
+      </div>
+    </div>
+
+    <div class="admin-grid-2">
+      <div class="widget">
+        <div class="widget__header">
+          <h3 class="widget__title">Accès rapide</h3>
+        </div>
+        <div class="quick-links">
+          @for (link of adminLinks; track link.route) {
+            <a [routerLink]="link.route" class="quick-link">
+              <span class="quick-link__icon">{{ link.icon }}</span>
+              <span>{{ link.label }}</span>
+            </a>
+          }
+        </div>
+      </div>
+
+      <div class="widget">
+        <div class="widget__header">
+          <h3 class="widget__title">Messages récents</h3>
+          <a routerLink="/app/messages" class="widget__link">Voir tout</a>
+        </div>
+        <div class="msg-list">
+          @for (msg of recentMessages; track msg.id) {
+            <div class="msg-item">
+              <div class="avatar avatar-sm" style="background:linear-gradient(135deg,#818cf8,#4f46e5)">
+                {{ msg.senderName[0] }}
+              </div>
+              <div class="msg-info">
+                <div class="msg-subject" [class.unread]="!msg.isRead">{{ msg.subject }}</div>
+                <div class="msg-meta">{{ msg.senderName }} · {{ formatDate(msg.date) }}</div>
+              </div>
+              @if (!msg.isRead) { <div class="msg-dot"></div> }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===== VUE ÉLÈVE / PARENT ===== -->
+  @if (!auth.hasRole('admin')) {
+    <!-- Stats -->
+    <div class="stats-grid">
+
+      <!-- Moyenne -->
+      <div class="stat-box">
+        <span class="stat-box__icon">📊</span>
+        <div class="stat-box__number" [style.color]="gradeColor">{{ overallAvg }}/20</div>
+        <div class="stat-box__label" style="color:var(--text-muted)">Moyenne générale</div>
+        <div class="stat-box__progress">
+          <div class="stat-box__progress-bar" [style.width.%]="overallAvg * 5" [style.background]="gradeColor"></div>
+        </div>
+      </div>
+
+      <!-- Absences -->
+      <div class="stat-box">
+        <span class="stat-box__icon">📋</span>
+        <div class="stat-box__number">{{ absenceStats.total }}</div>
+        <div class="stat-box__label" style="color:var(--text-muted)">Absences</div>
+        <div class="stat-box__sub">
+          <span class="danger">{{ absenceStats.unjustified }} non justifiée(s)</span>
+        </div>
+      </div>
+
+      <!-- Paiements -->
+      <div class="stat-box">
+        <span class="stat-box__icon">💳</span>
+        <div class="stat-box__number"
+          [style.color]="paymentStats.totalOverdue > 0 ? '#ef4444' : 'var(--text)'">
+          {{ paymentStats.totalPending + paymentStats.totalOverdue }}€
+        </div>
+        <div class="stat-box__label" style="color:var(--text-muted)">À régler</div>
+        <div class="stat-box__sub">
+          @if (paymentStats.totalOverdue > 0) {
+            <span class="danger">{{ paymentStats.totalOverdue }}€ en retard</span>
+          } @else {
+            <span class="success">Aucun retard</span>
+          }
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="stat-box">
+        <span class="stat-box__icon">✉️</span>
+        <div class="stat-box__number">{{ unreadMessages }}</div>
+        <div class="stat-box__label" style="color:var(--text-muted)">Messages non lus</div>
+      </div>
+    </div>
+
+    <!-- Widgets -->
+    <div class="dash-grid">
+
+      <!-- Emploi du temps aujourd'hui -->
+      <div class="widget">
+        <div class="widget__header">
+          <h3 class="widget__title">Aujourd'hui</h3>
+          <a routerLink="/app/schedule" class="widget__link">Voir tout</a>
+        </div>
+        @if (todaySchedule.length === 0) {
+          <div class="no-class">
+            <span class="icon">🎉</span>
+            Pas de cours aujourd'hui !
+          </div>
+        } @else {
+          <div class="schedule-list">
+            @for (slot of todaySchedule; track slot.id) {
+              <div class="schedule-item" [style.border-left-color]="slot.color">
+                <div class="schedule-item__time">
+                  <div class="schedule-item__hour">{{ slot.startTime }}</div>
+                  <div class="schedule-item__end">{{ slot.endTime }}</div>
+                </div>
+                <div class="schedule-item__info">
+                  <div class="schedule-item__subject" [style.color]="slot.color">{{ slot.subject }}</div>
+                  <div class="schedule-item__room">{{ slot.room }}</div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Dernières notes -->
+      <div class="widget">
+        <div class="widget__header">
+          <h3 class="widget__title">Dernières notes</h3>
+          <a routerLink="/app/grades" class="widget__link">Voir tout</a>
+        </div>
+        <div class="grade-list">
+          @for (grade of recentGrades; track grade.id) {
+            <div class="grade-item">
+              <div class="grade-badge"
+                [class.excellent]="(grade.value/grade.maxValue) >= 0.8"
+                [class.good]="(grade.value/grade.maxValue) >= 0.6 && (grade.value/grade.maxValue) < 0.8"
+                [class.average]="(grade.value/grade.maxValue) >= 0.5 && (grade.value/grade.maxValue) < 0.6"
+                [class.bad]="(grade.value/grade.maxValue) < 0.5"
+              >
+                <span>{{ grade.value }}</span>
+                <span class="grade-max">/{{ grade.maxValue }}</span>
+              </div>
+              <div class="grade-info">
+                <div class="grade-subject">{{ grade.subject }}</div>
+                <div class="grade-desc">{{ grade.description }}</div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Messages récents -->
+      <div class="widget">
+        <div class="widget__header">
+          <h3 class="widget__title">Messages récents</h3>
+          <a routerLink="/app/messages" class="widget__link">Voir tout</a>
+        </div>
+        <div class="msg-list">
+          @for (msg of recentMessages; track msg.id) {
+            <div class="msg-item">
+              <div class="avatar avatar-sm" style="background:linear-gradient(135deg,#818cf8,#4f46e5)">
+                {{ msg.senderName[0] }}
+              </div>
+              <div class="msg-info">
+                <div class="msg-subject" [class.unread]="!msg.isRead">{{ msg.subject }}</div>
+                <div class="msg-meta">{{ msg.senderName }} · {{ formatDate(msg.date) }}</div>
+              </div>
+              @if (!msg.isRead) { <div class="msg-dot"></div> }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

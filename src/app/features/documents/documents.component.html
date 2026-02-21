@@ -1,0 +1,97 @@
+<div class="docs-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Documents administratifs</h1>
+      <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">{{ documents.length }} document(s) disponible(s)</p>
+    </div>
+    @if (auth.hasRole('admin')) {
+      <button (click)="showAddForm = !showAddForm" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Ajouter
+      </button>
+    }
+  </div>
+
+  <!-- Formulaire -->
+  @if (showAddForm && auth.hasRole('admin')) {
+    <div class="form-card">
+      <h3 class="form-card__title">Nouveau document</h3>
+      <div class="form-grid">
+        <input type="text" [(ngModel)]="newDoc.title" class="form-control" placeholder="Titre *" />
+        <select [(ngModel)]="newDoc.category" class="form-control">
+          <option value="">Catégorie *</option>
+          @for (cat of categories.slice(1); track cat.value) {
+            <option [value]="cat.value">{{ cat.label }}</option>
+          }
+        </select>
+        <select [(ngModel)]="newDoc.accessStr" class="form-control">
+          <option value="student,parent,admin">Élèves, Parents, Admin</option>
+          <option value="parent,admin">Parents et Admin</option>
+          <option value="admin">Admin uniquement</option>
+        </select>
+        <input type="text" [(ngModel)]="newDoc.description" class="form-control" placeholder="Description" />
+      </div>
+      <div class="form-footer">
+        <button (click)="showAddForm = false" class="btn btn-secondary btn-sm">Annuler</button>
+        <button (click)="addDocument()" class="btn btn-primary btn-sm">Ajouter</button>
+      </div>
+    </div>
+  }
+
+  <!-- Filtres par catégorie -->
+  <div class="filter-tabs">
+    @for (cat of categories; track cat.value) {
+      <button class="filter-tab" [class.filter-tab--active]="selectedCategory === cat.value"
+        (click)="selectedCategory = cat.value">
+        {{ cat.label }}
+      </button>
+    }
+  </div>
+
+  <!-- Grille de documents -->
+  <div class="docs-grid">
+    @for (doc of documents; track doc.id) {
+      <div class="doc-card">
+        <div class="doc-card__head">
+          <div class="doc-card__icon">{{ categoryIcon(doc.category) }}</div>
+          <div class="doc-card__meta">
+            <div class="doc-card__title">{{ doc.title }}</div>
+            <span class="badge" [ngClass]="categoryBadge(doc.category)">{{ categoryLabel(doc.category) }}</span>
+          </div>
+          @if (auth.hasRole('admin')) {
+            <button (click)="deleteDocument(doc.id)" class="doc-card__delete">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          }
+        </div>
+        <div style="padding:0 1.25rem 1rem;font-size:0.8125rem;color:var(--text-muted);line-height:1.5;flex:1">
+          {{ doc.description }}
+        </div>
+        <div class="doc-card__footer">
+          <div class="doc-card__info">
+            <div>{{ doc.uploadedBy }}</div>
+            <div>{{ formatDate(doc.uploadedAt) }}</div>
+          </div>
+          <div class="doc-card__file">
+            @if (doc.fileType) { <span class="doc-card__filetype">{{ doc.fileType }}</span> }
+            @if (doc.fileSize) { <span style="font-size:0.72rem;color:var(--text-muted)">{{ doc.fileSize }}</span> }
+          </div>
+        </div>
+        <button class="doc-card__download">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Télécharger
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (documents.length === 0) {
+    <div class="empty-state card">
+      <span class="icon">📭</span>
+      <h3>Aucun document</h3>
+      <p>Aucun document disponible pour votre profil</p>
+    </div>
+  }
+</div>
