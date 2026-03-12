@@ -1,7 +1,7 @@
 /* ===== PAGE ===== */
 .login-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4f46e5 100%);
+  background: linear-gradient(150deg, #0f2314 0%, #1d3318 35%, #345926 70%, #4a7a35 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -124,11 +124,11 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 4px 12px rgba(79,70,229,0.35);
+  box-shadow: 0 4px 12px rgba(74,122,53,0.35);
 }
 .login-submit:hover:not(:disabled) {
   background: var(--primary-dark);
-  box-shadow: 0 6px 16px rgba(79,70,229,0.45);
+  box-shadow: 0 6px 16px rgba(74,122,53,0.45);
   transform: translateY(-1px);
 }
 .login-submit:disabled { opacity: 0.7; cursor: not-allowed; }

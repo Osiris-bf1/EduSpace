@@ -34,6 +34,7 @@ export class LayoutComponent {
     { label: 'Messagerie', icon: '✉️', route: '/app/messages', roles: ['student', 'parent', 'admin'], badge: () => this.unreadCount() },
     { label: 'Documents', icon: '📄', route: '/app/documents', roles: ['student', 'parent', 'admin'] },
     { label: 'Utilisateurs', icon: '👥', route: '/app/admin/users', roles: ['admin'] },
+    { label: 'Portail public', icon: '🌐', route: '/app/admin/landing', roles: ['admin'] },
   ];
 
   constructor(

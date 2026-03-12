@@ -6,7 +6,7 @@
 
 /* ===== BANNER ===== */
 .grades-banner {
-  background: linear-gradient(135deg, #4f46e5, #818cf8);
+  background: linear-gradient(135deg, #4a7a35, #6aaa4a);
   border-radius: var(--radius-lg);
   padding: 1.75rem 2rem;
   color: white;
@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
-  box-shadow: 0 8px 24px rgba(79,70,229,0.3);
+  box-shadow: 0 8px 24px rgba(74,122,53,0.3);
   flex-wrap: wrap;
   gap: 1rem;
   position: relative;

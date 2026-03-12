@@ -1,6 +1,9 @@
-import { Component, signal, HostListener } from '@angular/core';
+import { Component, signal, computed, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { LandingContentService } from '../../core/services/landing-content.service';
+
+type Tab = 'accueil' | 'actualites' | 'services' | 'contact';
 
 @Component({
   selector: 'app-landing',
@@ -10,35 +13,35 @@ import { RouterModule } from '@angular/router';
   styleUrl: './landing.component.css',
 })
 export class LandingComponent {
+  private landingService = inject(LandingContentService);
+
+  content = this.landingService.content;
+
   menuOpen = signal(false);
-  espaceOpen = signal(false);
   navScrolled = signal(false);
+  activeTab = signal<Tab>('accueil');
+
+  visibleNews = computed(() =>
+    this.content().news.filter(n => n.visible)
+  );
 
   @HostListener('window:scroll')
   onScroll() {
     this.navScrolled.set(window.scrollY > 30);
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(e: MouseEvent) {
-    const t = e.target as HTMLElement;
-    if (!t.closest('.lp-espace-wrap')) {
-      this.espaceOpen.set(false);
-    }
-  }
-
   toggleMenu() {
     this.menuOpen.set(!this.menuOpen());
   }
 
-  scrollTo(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTab(tab: Tab) {
+    this.activeTab.set(tab);
     this.menuOpen.set(false);
-    this.espaceOpen.set(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  toggleEspace(e: MouseEvent) {
-    e.stopPropagation();
-    this.espaceOpen.set(!this.espaceOpen());
+  formatDate(dateStr: string): string {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 }

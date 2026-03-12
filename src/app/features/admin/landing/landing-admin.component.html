@@ -1,0 +1,356 @@
+<div class="la-page">
+
+  <!-- Header -->
+  <div class="la-header">
+    <div>
+      <h1 class="la-header__title">🌐 Portail public</h1>
+      <p class="la-header__sub">Configurez le contenu affiché sur la page d'accueil publique.</p>
+    </div>
+    <div class="la-header__actions">
+      <button class="btn btn-secondary" (click)="reset()">Annuler</button>
+      <button class="btn btn-primary" (click)="save()">
+        @if (saved()) { ✅ Enregistré } @else { 💾 Enregistrer }
+      </button>
+    </div>
+  </div>
+
+  <div class="la-layout">
+
+    <!-- Sidebar sections -->
+    <aside class="la-sidebar">
+      @for (sec of sections; track sec.key) {
+        <button
+          class="la-sec-btn"
+          [class.la-sec-btn--active]="activeSection() === sec.key"
+          (click)="setSection(sec.key)"
+        >
+          <span>{{ sec.icon }}</span>
+          <span>{{ sec.label }}</span>
+        </button>
+      }
+    </aside>
+
+    <!-- Editor panel -->
+    <div class="la-editor">
+
+      <!-- ===== GÉNÉRAL ===== -->
+      @if (activeSection() === 'general') {
+        <div class="la-panel">
+          <h2 class="la-panel__title">Informations générales</h2>
+
+          <div class="la-field">
+            <label>Nom de l'établissement</label>
+            <input type="text" [value]="draft().schoolName"
+              (input)="updateField('schoolName', $any($event.target).value)">
+          </div>
+
+          <div class="la-field">
+            <label>Sous-titre / Tagline</label>
+            <input type="text" [value]="draft().schoolTagline"
+              (input)="updateField('schoolTagline', $any($event.target).value)">
+          </div>
+
+          <div class="la-field">
+            <label>Logo de l'établissement</label>
+            <app-image-upload
+              [imageUrl]="draft().schoolLogoUrl"
+              label="Logo"
+              hint="Cliquez ou glissez le logo ici"
+              aspectRatio="square"
+              (imageChange)="setLogoImage($event)"
+            />
+          </div>
+        </div>
+      }
+
+      <!-- ===== ACCUEIL / HERO ===== -->
+      @if (activeSection() === 'hero') {
+        <div class="la-panel">
+          <div class="la-panel__head">
+            <h2 class="la-panel__title">Section Accueil</h2>
+            <label class="la-toggle">
+              <input type="checkbox" [checked]="draft().heroVisible"
+                (change)="updateField('heroVisible', $any($event.target).checked)">
+              <span>Afficher</span>
+            </label>
+          </div>
+
+          <div class="la-field">
+            <label>Titre principal</label>
+            <input type="text" [value]="draft().heroTitle"
+              (input)="updateField('heroTitle', $any($event.target).value)">
+          </div>
+
+          <div class="la-field">
+            <label>Sous-titre / Description</label>
+            <textarea rows="3" [value]="draft().heroSubtitle"
+              (input)="updateField('heroSubtitle', $any($event.target).value)"></textarea>
+          </div>
+
+          <div class="la-field">
+            <label>Texte du bouton</label>
+            <input type="text" [value]="draft().heroButtonText"
+              (input)="updateField('heroButtonText', $any($event.target).value)">
+          </div>
+
+          <div class="la-field">
+            <label>Image d'illustration (remplace les cartes animées)</label>
+            <app-image-upload
+              [imageUrl]="draft().heroImageUrl"
+              label="Photo de l'établissement"
+              hint="Cliquez ou glissez une image ici"
+              aspectRatio="wide"
+              (imageChange)="setHeroImage($event)"
+            />
+          </div>
+        </div>
+      }
+
+      <!-- ===== STATISTIQUES ===== -->
+      @if (activeSection() === 'stats') {
+        <div class="la-panel">
+          <div class="la-panel__head">
+            <h2 class="la-panel__title">Statistiques</h2>
+            <label class="la-toggle">
+              <input type="checkbox" [checked]="draft().statsVisible"
+                (change)="updateField('statsVisible', $any($event.target).checked)">
+              <span>Afficher</span>
+            </label>
+          </div>
+
+          <div class="la-stats-list">
+            @for (stat of draft().stats; track stat.id) {
+              <div class="la-stat-row">
+                <div class="la-field la-field--inline">
+                  <label>Icône</label>
+                  <input type="text" [value]="stat.icon" maxlength="4" class="la-input--sm"
+                    (input)="updateStat(stat.id, 'icon', $any($event.target).value)">
+                </div>
+                <div class="la-field la-field--inline la-field--grow">
+                  <label>Valeur</label>
+                  <input type="text" [value]="stat.value"
+                    (input)="updateStat(stat.id, 'value', $any($event.target).value)">
+                </div>
+                <div class="la-field la-field--inline la-field--grow">
+                  <label>Libellé</label>
+                  <input type="text" [value]="stat.label"
+                    (input)="updateStat(stat.id, 'label', $any($event.target).value)">
+                </div>
+                <button class="la-del-btn" (click)="removeStat(stat.id)" title="Supprimer">✕</button>
+              </div>
+            }
+          </div>
+
+          <button class="la-add-btn" (click)="addStat()">+ Ajouter une statistique</button>
+        </div>
+      }
+
+      <!-- ===== ACTUALITÉS ===== -->
+      @if (activeSection() === 'news') {
+        <div class="la-panel">
+          <div class="la-panel__head">
+            <h2 class="la-panel__title">Actualités</h2>
+            <button class="btn btn-primary btn-sm" (click)="addNews()">+ Ajouter</button>
+          </div>
+          <p class="la-hint">Les actualités visibles s'affichent dans l'onglet "Actualités" du portail.</p>
+
+          @if (draft().news.length === 0) {
+            <div class="la-empty">Aucune actualité. Cliquez sur "+ Ajouter".</div>
+          }
+
+          <div class="la-news-list">
+            @for (item of draft().news; track item.id) {
+              <div class="la-news-item" [class.la-news-item--hidden]="!item.visible">
+
+                <!-- Header row -->
+                <div class="la-news-item__head">
+                  <label class="la-toggle la-toggle--sm">
+                    <input type="checkbox" [checked]="item.visible"
+                      (change)="updateNews(item.id, 'visible', $any($event.target).checked)">
+                    <span>Visible</span>
+                  </label>
+                  @if (item.imageUrl) {
+                    <img [src]="item.imageUrl" class="la-news-item__thumb" alt="">
+                  }
+                  <span class="la-news-item__title-preview">{{ item.title }}</span>
+                  <div class="la-news-item__actions">
+                    <button class="la-icon-btn" (click)="toggleEditNews(item.id)"
+                      [title]="editingNewsId() === item.id ? 'Réduire' : 'Modifier'">
+                      {{ editingNewsId() === item.id ? '▲' : '✏️' }}
+                    </button>
+                    <button class="la-icon-btn la-icon-btn--del" (click)="removeNews(item.id)" title="Supprimer">🗑</button>
+                  </div>
+                </div>
+
+                <!-- Expandable form -->
+                @if (editingNewsId() === item.id) {
+                  <div class="la-news-item__form">
+                    <div class="la-field">
+                      <label>Titre</label>
+                      <input type="text" [value]="item.title"
+                        (input)="updateNews(item.id, 'title', $any($event.target).value)">
+                    </div>
+                    <div class="la-form-row">
+                      <div class="la-field">
+                        <label>Catégorie</label>
+                        <input type="text" [value]="item.category"
+                          (input)="updateNews(item.id, 'category', $any($event.target).value)">
+                      </div>
+                      <div class="la-field">
+                        <label>Date</label>
+                        <input type="date" [value]="item.date"
+                          (change)="updateNews(item.id, 'date', $any($event.target).value)">
+                      </div>
+                    </div>
+                    <div class="la-field">
+                      <label>Résumé (affiché dans l'aperçu)</label>
+                      <textarea rows="2" [value]="item.excerpt"
+                        (input)="updateNews(item.id, 'excerpt', $any($event.target).value)"></textarea>
+                    </div>
+                    <div class="la-field">
+                      <label>Contenu complet</label>
+                      <textarea rows="4" [value]="item.content"
+                        (input)="updateNews(item.id, 'content', $any($event.target).value)"></textarea>
+                    </div>
+                    <div class="la-field">
+                      <label>Image de l'article</label>
+                      <app-image-upload
+                        [imageUrl]="item.imageUrl"
+                        label="Image de l'actualité"
+                        hint="Cliquez ou glissez une image ici"
+                        aspectRatio="wide"
+                        (imageChange)="setNewsImage(item.id, $event)"
+                      />
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ===== SERVICES / FEATURES ===== -->
+      @if (activeSection() === 'features') {
+        <div class="la-panel">
+          <div class="la-panel__head">
+            <h2 class="la-panel__title">Services</h2>
+            <label class="la-toggle">
+              <input type="checkbox" [checked]="draft().featuresVisible"
+                (change)="updateField('featuresVisible', $any($event.target).checked)">
+              <span>Afficher</span>
+            </label>
+          </div>
+
+          <div class="la-field">
+            <label>Titre de la section</label>
+            <input type="text" [value]="draft().featuresTitle"
+              (input)="updateField('featuresTitle', $any($event.target).value)">
+          </div>
+
+          <div class="la-field">
+            <label>Sous-titre de la section</label>
+            <input type="text" [value]="draft().featuresSubtitle"
+              (input)="updateField('featuresSubtitle', $any($event.target).value)">
+          </div>
+
+          <h3 class="la-subheading">Services affichés</h3>
+
+          <div class="la-features-list">
+            @for (feat of draft().features; track feat.id) {
+              <div class="la-feature-card-edit">
+                <div class="la-feature-card-edit__top">
+                  <div class="la-field la-field--inline">
+                    <label>Icône</label>
+                    <input type="text" [value]="feat.icon" maxlength="4" class="la-input--sm"
+                      (input)="updateFeature(feat.id, 'icon', $any($event.target).value)">
+                  </div>
+                  <div class="la-field la-field--inline la-field--grow">
+                    <label>Titre</label>
+                    <input type="text" [value]="feat.title"
+                      (input)="updateFeature(feat.id, 'title', $any($event.target).value)">
+                  </div>
+                  <button class="la-del-btn" (click)="removeFeature(feat.id)" title="Supprimer">✕</button>
+                </div>
+                <div class="la-field">
+                  <label>Description</label>
+                  <input type="text" [value]="feat.description"
+                    (input)="updateFeature(feat.id, 'description', $any($event.target).value)">
+                </div>
+                <div class="la-field">
+                  <label>Image (optionnelle, remplace l'icône)</label>
+                  <app-image-upload
+                    [imageUrl]="feat.imageUrl"
+                    label="Image du service"
+                    hint="Cliquez ou glissez une image ici"
+                    aspectRatio="thumb"
+                    (imageChange)="setFeatureImage(feat.id, $event)"
+                  />
+                </div>
+              </div>
+            }
+          </div>
+
+          <button class="la-add-btn" (click)="addFeature()">+ Ajouter un service</button>
+        </div>
+      }
+
+      <!-- ===== CONTACT ===== -->
+      @if (activeSection() === 'contact') {
+        <div class="la-panel">
+          <div class="la-panel__head">
+            <h2 class="la-panel__title">Contact</h2>
+            <label class="la-toggle">
+              <input type="checkbox" [checked]="draft().contactVisible"
+                (change)="updateField('contactVisible', $any($event.target).checked)">
+              <span>Afficher</span>
+            </label>
+          </div>
+
+          <div class="la-field">
+            <label>Titre de la section</label>
+            <input type="text" [value]="draft().contactTitle"
+              (input)="updateField('contactTitle', $any($event.target).value)">
+          </div>
+
+          <div class="la-field">
+            <label>📍 Adresse</label>
+            <input type="text" [value]="draft().contactAddress"
+              (input)="updateField('contactAddress', $any($event.target).value)">
+          </div>
+
+          <div class="la-form-row">
+            <div class="la-field">
+              <label>📞 Téléphone</label>
+              <input type="text" [value]="draft().contactPhone"
+                (input)="updateField('contactPhone', $any($event.target).value)">
+            </div>
+            <div class="la-field">
+              <label>✉️ Email</label>
+              <input type="email" [value]="draft().contactEmail"
+                (input)="updateField('contactEmail', $any($event.target).value)">
+            </div>
+          </div>
+
+          <div class="la-field">
+            <label>🕐 Horaires d'ouverture</label>
+            <input type="text" [value]="draft().contactHours"
+              (input)="updateField('contactHours', $any($event.target).value)">
+          </div>
+        </div>
+      }
+
+      <!-- Save bar -->
+      <div class="la-save-bar">
+        <span class="la-save-bar__hint">
+          @if (saved()) { ✅ Modifications enregistrées avec succès } @else { Les modifications ne sont pas encore enregistrées. }
+        </span>
+        <button class="btn btn-secondary" (click)="reset()">Annuler</button>
+        <button class="btn btn-primary" (click)="save()">
+          @if (saved()) { ✅ Enregistré } @else { 💾 Enregistrer }
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

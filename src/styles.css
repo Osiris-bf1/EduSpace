@@ -2,17 +2,24 @@
 
 /* ===================== VARIABLES ===================== */
 :root {
-  --primary: #4f46e5;
-  --primary-dark: #4338ca;
-  --primary-light: #eef2ff;
-  --primary-lighter: #f5f3ff;
+  /* Vert olive-forêt — épis, feuilles, bordure circulaire du logo */
+  --primary: #4a7a35;
+  --primary-dark: #345926;
+  --primary-light: #eef6e8;
+  --primary-lighter: #f5fbf2;
 
-  --sidebar-bg: #0f172a;
-  --sidebar-hover: rgba(255,255,255,0.08);
-  --sidebar-active: #4f46e5;
-  --sidebar-text: #94a3b8;
-  --sidebar-text-active: #ffffff;
-  --sidebar-border: rgba(255,255,255,0.08);
+  /* Or — étoiles et ornements décoratifs du logo */
+  --accent-gold: #c8a000;
+  --accent-gold-dark: #9e7d00;
+  --accent-gold-light: #fdf8e1;
+
+  /* Sidebar — vert forêt profond, comme le contour sombre du logo */
+  --sidebar-bg: #1d3318;
+  --sidebar-hover: rgba(255,255,255,0.07);
+  --sidebar-active: #c8a000;
+  --sidebar-text: #8db596;
+  --sidebar-text-active: #fdf0a0;
+  --sidebar-border: rgba(255,255,255,0.09);
 
   --success: #10b981;
   --success-light: #ecfdf5;
@@ -23,14 +30,15 @@
   --info: #3b82f6;
   --info-light: #eff6ff;
 
-  --bg: #f8fafc;
+  /* Fond blanc/crème — pages du livre et fond du logo */
+  --bg: #f9f7f2;
   --card-bg: #ffffff;
-  --border: #e2e8f0;
-  --border-light: #f1f5f9;
+  --border: #ddd8c6;
+  --border-light: #edeadf;
 
-  --text: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text: #1c2e18;
+  --text-secondary: #4a6145;
+  --text-muted: #88a48c;
 
   --radius: 12px;
   --radius-sm: 8px;
@@ -67,8 +75,8 @@ ul, ol { list-style: none; }
 /* ===================== SCROLLBAR ===================== */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar-thumb { background: #b0c9b5; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #88a48c; }
 
 /* ===================== TYPOGRAPHY ===================== */
 .page-title {
@@ -145,7 +153,7 @@ ul, ol { list-style: none; }
 }
 .form-control:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+  box-shadow: 0 0 0 3px rgba(74,122,53,0.12);
 }
 .form-control::placeholder { color: var(--text-muted); }
 .form-label {
@@ -170,7 +178,7 @@ ul, ol { list-style: none; }
 .badge-warning { background: var(--warning-light); color: #92400e; }
 .badge-danger  { background: var(--danger-light);  color: #991b1b; }
 .badge-info    { background: var(--info-light);    color: #1e40af; }
-.badge-primary { background: var(--primary-light); color: #3730a3; }
+.badge-primary { background: var(--primary-light); color: #1b4d22; }
 .badge-gray    { background: #f1f5f9; color: #475569; }
 
 /* ===================== STATS CARD ===================== */
@@ -207,7 +215,7 @@ ul, ol { list-style: none; }
 }
 .table { width: 100%; border-collapse: collapse; }
 .table th {
-  background: #f8fafc;
+  background: var(--border-light);
   padding: 0.75rem 1.25rem;
   text-align: left;
   font-size: 0.75rem;
@@ -223,7 +231,7 @@ ul, ol { list-style: none; }
   vertical-align: middle;
 }
 .table tbody tr:last-child td { border-bottom: none; }
-.table tbody tr:hover { background: #f8fafc; }
+.table tbody tr:hover { background: var(--primary-lighter); }
 
 /* ===================== EMPTY STATE ===================== */
 .empty-state {
@@ -252,7 +260,7 @@ ul, ol { list-style: none; }
 .avatar-sm { width: 32px; height: 32px; font-size: 0.75rem; }
 .avatar-md { width: 40px; height: 40px; }
 .avatar-lg { width: 48px; height: 48px; font-size: 1rem; }
-.avatar-student { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+.avatar-student { background: linear-gradient(135deg, #5aaa68, #3a7d44); }
 .avatar-parent  { background: linear-gradient(135deg, #10b981, #059669); }
 .avatar-admin   { background: linear-gradient(135deg, #f59e0b, #d97706); }
 
@@ -268,7 +276,7 @@ ul, ol { list-style: none; }
   border-radius: var(--radius-full);
   transition: width 0.5s ease;
 }
-.progress-primary { background: linear-gradient(90deg, #818cf8, #4f46e5); }
+.progress-primary { background: linear-gradient(90deg, #6abf76, #3a7d44); }
 .progress-success { background: linear-gradient(90deg, #34d399, #10b981); }
 .progress-warning { background: linear-gradient(90deg, #fcd34d, #f59e0b); }
 .progress-danger  { background: linear-gradient(90deg, #f87171, #ef4444); }

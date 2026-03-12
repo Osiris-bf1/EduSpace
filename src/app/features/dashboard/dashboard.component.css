@@ -41,7 +41,7 @@
 .stat-box.gradient .stat-label { color: rgba(255,255,255,0.75); }
 .stat-box.gradient .stat-number { color: white; }
 
-.stat-box--indigo  { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+.stat-box--indigo  { background: linear-gradient(135deg, #6aaa4a, #4a7a35); }
 .stat-box--emerald { background: linear-gradient(135deg, #34d399, #10b981); }
 .stat-box--amber   { background: linear-gradient(135deg, #fcd34d, #f59e0b); }
 .stat-box--rose    { background: linear-gradient(135deg, #f87171, #ef4444); }

@@ -1,0 +1,42 @@
+<div
+  class="iu-wrap"
+  [class.iu-wrap--wide]="aspectRatio === 'wide'"
+  [class.iu-wrap--square]="aspectRatio === 'square'"
+  [class.iu-wrap--thumb]="aspectRatio === 'thumb'"
+  [class.iu-wrap--dragging]="isDragging()"
+  [class.iu-wrap--has-image]="imageUrl"
+  (click)="openPicker()"
+>
+  <input
+    #fileInput
+    type="file"
+    accept="image/*"
+    class="iu-file-input"
+    (change)="onFileSelected($event)"
+  >
+
+  @if (imageUrl) {
+    <!-- Preview -->
+    <img [src]="imageUrl" class="iu-preview" alt="Aperçu">
+    <div class="iu-overlay">
+      <button class="iu-change-btn" (click)="openPicker(); $event.stopPropagation()">
+        🔄 Changer
+      </button>
+      <button class="iu-remove-btn" (click)="remove($event)">
+        🗑 Supprimer
+      </button>
+    </div>
+  } @else {
+    <!-- Placeholder -->
+    <div class="iu-placeholder">
+      <div class="iu-placeholder__icon">🖼️</div>
+      <div class="iu-placeholder__label">{{ label }}</div>
+      <div class="iu-placeholder__hint">{{ hint }}</div>
+      <div class="iu-placeholder__sub">PNG, JPG, WebP · max 5 Mo</div>
+    </div>
+  }
+</div>
+
+@if (error()) {
+  <p class="iu-error">⚠️ {{ error() }}</p>
+}

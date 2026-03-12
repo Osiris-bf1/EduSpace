@@ -1,362 +1,287 @@
 <div class="landing">
 
-  <!-- ========= NAVBAR ========= -->
+  <!-- ===== NAVBAR ===== -->
   <header class="lp-nav" [class.lp-nav--scrolled]="navScrolled()">
     <div class="lp-nav__inner">
 
       <!-- Logo -->
-      <a class="lp-nav__brand" (click)="scrollTo('accueil')">
-        <div class="lp-nav__logo">🏫</div>
-        <span class="lp-nav__name">EduSpace</span>
-      </a>
-
-      <!-- Desktop links -->
-      <nav class="lp-nav__links">
-        <a class="lp-nav__link" (click)="scrollTo('accueil')">Accueil</a>
-        <a class="lp-nav__link" (click)="scrollTo('informations')">Informations</a>
-        <a class="lp-nav__link" (click)="scrollTo('contact')">Contact</a>
-      </nav>
-
-      <!-- Mon Espace dropdown -->
-      <div class="lp-espace-wrap">
-        <button class="lp-espace-btn" (click)="toggleEspace($event)">
-          Mon Espace
-          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            [style.transform]="espaceOpen() ? 'rotate(180deg)' : ''"
-            style="transition:transform 0.2s ease">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-          </svg>
-        </button>
-        @if (espaceOpen()) {
-          <div class="lp-espace-dropdown">
-            <div class="lp-espace-dropdown__title">Choisissez votre espace</div>
-            <a [routerLink]="['/login']" class="lp-espace-item">
-              <div class="lp-espace-item__icon lp-espace-item__icon--student">🎓</div>
-              <div>
-                <div class="lp-espace-item__name">Espace Élève</div>
-                <div class="lp-espace-item__desc">Notes, emploi du temps, documents</div>
-              </div>
-              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-left:auto;flex-shrink:0;opacity:0.4"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-            </a>
-            <a [routerLink]="['/login']" class="lp-espace-item">
-              <div class="lp-espace-item__icon lp-espace-item__icon--parent">👨‍👩‍👦</div>
-              <div>
-                <div class="lp-espace-item__name">Espace Parent</div>
-                <div class="lp-espace-item__desc">Suivez la scolarité de votre enfant</div>
-              </div>
-              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-left:auto;flex-shrink:0;opacity:0.4"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-            </a>
-            <a [routerLink]="['/login']" class="lp-espace-item">
-              <div class="lp-espace-item__icon lp-espace-item__icon--admin">⚙️</div>
-              <div>
-                <div class="lp-espace-item__name">Espace Administration</div>
-                <div class="lp-espace-item__desc">Gestion de l'établissement</div>
-              </div>
-              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-left:auto;flex-shrink:0;opacity:0.4"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-            </a>
-          </div>
+      <div class="lp-nav__logo">
+        @if (content().schoolLogoUrl) {
+          <img [src]="content().schoolLogoUrl" class="lp-nav__logo-img" alt="Logo">
+        } @else {
+          <span class="lp-nav__logo-icon">🏫</span>
         }
+        <div>
+          <span class="lp-nav__logo-name">{{ content().schoolName }}</span>
+          <span class="lp-nav__logo-sub">{{ content().schoolTagline }}</span>
+        </div>
       </div>
 
+      <!-- Desktop tabs -->
+      <nav class="lp-nav__tabs">
+        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'accueil'" (click)="setTab('accueil')">
+          🏠 Accueil
+        </button>
+        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'actualites'" (click)="setTab('actualites')">
+          📰 Actualités
+        </button>
+        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'services'" (click)="setTab('services')">
+          ⚡ Services
+        </button>
+        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'contact'" (click)="setTab('contact')">
+          📞 Contact
+        </button>
+      </nav>
+
+      <!-- Se connecter -->
+      <a routerLink="/login" class="lp-espace-btn">
+        Se connecter
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+      </a>
+
       <!-- Mobile burger -->
-      <button class="lp-burger" (click)="toggleMenu()" [class.lp-burger--open]="menuOpen()">
-        @if (!menuOpen()) {
-          <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        } @else {
-          <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        }
+      <button class="lp-burger" (click)="toggleMenu()" aria-label="Menu">
+        <span [class.open]="menuOpen()"></span>
+        <span [class.open]="menuOpen()"></span>
+        <span [class.open]="menuOpen()"></span>
       </button>
     </div>
 
     <!-- Mobile menu -->
     @if (menuOpen()) {
       <div class="lp-mobile-menu">
-        <a class="lp-mobile-link" (click)="scrollTo('accueil')">Accueil</a>
-        <a class="lp-mobile-link" (click)="scrollTo('informations')">Informations</a>
-        <a class="lp-mobile-link" (click)="scrollTo('contact')">Contact</a>
-        <div class="lp-mobile-divider"></div>
-        <a [routerLink]="['/login']" class="lp-mobile-link lp-mobile-link--cta">
-          <span>🎓</span> Espace Élève
-        </a>
-        <a [routerLink]="['/login']" class="lp-mobile-link lp-mobile-link--cta">
-          <span>👨‍👩‍👦</span> Espace Parent
-        </a>
-        <a [routerLink]="['/login']" class="lp-mobile-link lp-mobile-link--cta">
-          <span>⚙️</span> Espace Administration
-        </a>
+        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'accueil'" (click)="setTab('accueil')">🏠 Accueil</button>
+        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'actualites'" (click)="setTab('actualites')">📰 Actualités</button>
+        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'services'" (click)="setTab('services')">⚡ Services</button>
+        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'contact'" (click)="setTab('contact')">📞 Contact</button>
+        <hr class="lp-mobile-sep">
+        <a routerLink="/login" class="lp-mobile-login">🔐 Se connecter à mon espace</a>
       </div>
     }
   </header>
 
-  <!-- ========= HERO ========= -->
-  <section id="accueil" class="lp-hero">
-    <div class="lp-hero__bg"></div>
-    <div class="lp-hero__content">
-      <div class="lp-hero__badge">
-        <span class="lp-hero__badge-dot"></span>
-        Année scolaire 2024 – 2025
-      </div>
-      <h1 class="lp-hero__title">
-        Bienvenue au<br>
-        <span class="lp-hero__title-accent">Lycée EduSpace</span>
-      </h1>
-      <p class="lp-hero__subtitle">
-        Un établissement d'excellence dédié à la réussite de chaque élève.
-        Découvrez notre portail numérique pour suivre la scolarité, consulter les notes
-        et accéder à tous vos services scolaires en temps réel.
-      </p>
-      <div class="lp-hero__actions">
-        <button class="lp-btn-primary" (click)="scrollTo('informations')">
-          Découvrir l'établissement
-        </button>
-        <a [routerLink]="['/login']" class="lp-btn-outline">
-          Accéder à mon espace
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-    <div class="lp-hero__visual">
-      <div class="lp-hero__card lp-hero__card--1">
-        <div class="lp-hero__card-icon">📊</div>
-        <div>
-          <div class="lp-hero__card-label">Moyenne générale</div>
-          <div class="lp-hero__card-value">15.4 / 20</div>
-        </div>
-      </div>
-      <div class="lp-hero__card lp-hero__card--2">
-        <div class="lp-hero__card-icon">📅</div>
-        <div>
-          <div class="lp-hero__card-label">Prochain cours</div>
-          <div class="lp-hero__card-value">Mathématiques · 8h00</div>
-        </div>
-      </div>
-      <div class="lp-hero__card lp-hero__card--3">
-        <div class="lp-hero__card-icon">✉️</div>
-        <div>
-          <div class="lp-hero__card-label">Nouveaux messages</div>
-          <div class="lp-hero__card-value">3 non lus</div>
-        </div>
-      </div>
-      <div class="lp-hero__school">🏫</div>
-    </div>
-  </section>
+  <!-- ===== CONTENU PRINCIPAL ===== -->
+  <main class="lp-content">
 
-  <!-- ========= STATS ========= -->
-  <section class="lp-stats">
-    <div class="lp-stats__grid">
-      <div class="lp-stat">
-        <div class="lp-stat__value">320</div>
-        <div class="lp-stat__label">Élèves</div>
-      </div>
-      <div class="lp-stat">
-        <div class="lp-stat__value">45</div>
-        <div class="lp-stat__label">Enseignants</div>
-      </div>
-      <div class="lp-stat">
-        <div class="lp-stat__value">12</div>
-        <div class="lp-stat__label">Classes</div>
-      </div>
-      <div class="lp-stat">
-        <div class="lp-stat__value">98%</div>
-        <div class="lp-stat__label">Taux de réussite</div>
-      </div>
-    </div>
-  </section>
+    <!-- ===== ONGLET ACCUEIL ===== -->
+    @if (activeTab() === 'accueil') {
+      <div class="lp-tab-panel">
 
-  <!-- ========= SERVICES ========= -->
-  <section id="services" class="lp-section lp-features">
-    <div class="lp-section__header">
-      <div class="lp-section__tag">Fonctionnalités</div>
-      <h2 class="lp-section__title">Un portail complet pour votre scolarité</h2>
-      <p class="lp-section__desc">Tout ce dont vous avez besoin, accessible depuis votre espace personnel sécurisé.</p>
-    </div>
-    <div class="lp-features__grid">
-      <div class="lp-feat-card">
-        <div class="lp-feat-card__icon" style="background:#ede9fe;color:#7c3aed">📅</div>
-        <h3>Emploi du temps</h3>
-        <p>Consultez votre emploi du temps en temps réel, semaine par semaine, avec la possibilité de naviguer dans le passé et le futur.</p>
-      </div>
-      <div class="lp-feat-card">
-        <div class="lp-feat-card__icon" style="background:#dbeafe;color:#1d4ed8">📊</div>
-        <h3>Notes & Résultats</h3>
-        <p>Suivez vos notes, moyennes pondérées et résultats par matière et par trimestre en toute transparence.</p>
-      </div>
-      <div class="lp-feat-card">
-        <div class="lp-feat-card__icon" style="background:#ecfdf5;color:#059669">✉️</div>
-        <h3>Messagerie</h3>
-        <p>Échangez avec l'administration et recevez toutes les informations importantes directement sur votre espace.</p>
-      </div>
-      <div class="lp-feat-card">
-        <div class="lp-feat-card__icon" style="background:#fff7ed;color:#c2410c">📋</div>
-        <h3>Absences</h3>
-        <p>Consultez et gérez les absences facilement. Les parents sont notifiés et peuvent justifier en ligne.</p>
-      </div>
-      <div class="lp-feat-card">
-        <div class="lp-feat-card__icon" style="background:#fdf4ff;color:#a21caf">📚</div>
-        <h3>Bibliothèque</h3>
-        <p>Réservez et empruntez des ouvrages depuis notre bibliothèque numérique. Catalogue de plus de 500 livres.</p>
-      </div>
-      <div class="lp-feat-card">
-        <div class="lp-feat-card__icon" style="background:#fef9c3;color:#a16207">💳</div>
-        <h3>Paiements</h3>
-        <p>Suivez l'état de vos paiements de scolarité et des frais annexes en toute transparence.</p>
-      </div>
-    </div>
-  </section>
+        @if (content().heroVisible) {
+          <!-- Hero : image en fond si définie, sinon dégradé -->
+          <section
+            class="lp-hero"
+            [class.lp-hero--has-image]="!!content().heroImageUrl"
+            [style.backgroundImage]="content().heroImageUrl ? 'url(' + content().heroImageUrl + ')' : null"
+          >
+            <div class="lp-hero__overlay"></div>
+            <div class="lp-hero__inner">
+              <h1 class="lp-hero__title">{{ content().heroTitle }}</h1>
+              <p class="lp-hero__subtitle">{{ content().heroSubtitle }}</p>
+              <a routerLink="/login" class="lp-btn-primary">
+                {{ content().heroButtonText }}
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </a>
+            </div>
+          </section>
+        }
 
-  <!-- ========= INFORMATIONS ========= -->
-  <section id="informations" class="lp-section lp-news" style="background:#f8fafc">
-    <div class="lp-section__header">
-      <div class="lp-section__tag">Actualités</div>
-      <h2 class="lp-section__title">Informations & Actualités</h2>
-      <p class="lp-section__desc">Restez informé des dernières nouvelles et événements de l'établissement.</p>
-    </div>
-    <div class="lp-news__grid">
-      <article class="lp-news-card lp-news-card--featured">
-        <div class="lp-news-card__tag">À la une</div>
-        <h3>Journées Portes Ouvertes 2025</h3>
-        <p class="lp-news-card__date">📅 15 & 16 mars 2025</p>
-        <p>Venez découvrir notre établissement lors de nos journées portes ouvertes. Au programme : visite des locaux, présentation des filières, rencontre avec les enseignants et témoignages d'anciens élèves.</p>
-        <div class="lp-news-card__footer">
-          <button (click)="scrollTo('contact')" class="lp-news-card__btn">En savoir plus →</button>
-        </div>
-      </article>
-      <article class="lp-news-card">
-        <div class="lp-news-card__tag lp-news-card__tag--success">Résultats</div>
-        <h3>Baccalauréat 2024 : 98% de réussite</h3>
-        <p class="lp-news-card__date">📅 10 juillet 2024</p>
-        <p>Nous sommes fiers d'annoncer un taux de réussite exceptionnel de 98% avec 67% de mentions. Félicitations à tous nos élèves et à leurs familles !</p>
-      </article>
-      <article class="lp-news-card">
-        <div class="lp-news-card__tag lp-news-card__tag--info">Infrastructure</div>
-        <h3>Nouveau laboratoire scientifique</h3>
-        <p class="lp-news-card__date">📅 1 septembre 2024</p>
-        <p>L'établissement inaugure son nouveau laboratoire de sciences équipé des dernières technologies pour accompagner les élèves dans leurs expériences pratiques.</p>
-      </article>
-    </div>
-  </section>
+        @if (visibleNews().length > 0) {
+          <section class="lp-section">
+            <div class="lp-section__header">
+              <h2 class="lp-section__title">Dernières actualités</h2>
+              <button class="lp-link-btn" (click)="setTab('actualites')">Voir tout →</button>
+            </div>
+            <div class="lp-news-grid">
+              @for (item of visibleNews().slice(0, 2); track item.id) {
+                <div class="lp-news-card">
+                  @if (item.imageUrl) {
+                    <img [src]="item.imageUrl" class="lp-news-card__img" alt="{{ item.title }}">
+                  }
+                  <div class="lp-news-card__body">
+                    <div class="lp-news-card__cat">{{ item.category }}</div>
+                    <h3 class="lp-news-card__title">{{ item.title }}</h3>
+                    <p class="lp-news-card__excerpt">{{ item.excerpt }}</p>
+                    <div class="lp-news-card__footer">
+                      <span class="lp-news-card__date">{{ formatDate(item.date) }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
 
-  <!-- ========= CONTACT ========= -->
-  <section id="contact" class="lp-section lp-contact">
-    <div class="lp-section__header">
-      <div class="lp-section__tag">Contact</div>
-      <h2 class="lp-section__title">Contactez-nous</h2>
-      <p class="lp-section__desc">Notre équipe est disponible pour répondre à toutes vos questions.</p>
-    </div>
-    <div class="lp-contact__layout">
+      </div>
+    }
 
-      <!-- Coordonnées -->
-      <div class="lp-contact__info">
-        <div class="lp-contact-item">
-          <div class="lp-contact-item__icon">📍</div>
-          <div>
-            <div class="lp-contact-item__label">Adresse</div>
-            <p>12 Avenue de l'Éducation<br>75001 Paris, France</p>
+    <!-- ===== ONGLET ACTUALITÉS ===== -->
+    @if (activeTab() === 'actualites') {
+      <div class="lp-tab-panel">
+        <section class="lp-section">
+          <div class="lp-section__header lp-section__header--center">
+            <h2 class="lp-section__title">📰 Actualités</h2>
+            <p class="lp-section__sub">Restez informés des dernières nouvelles de l'établissement.</p>
           </div>
-        </div>
-        <div class="lp-contact-item">
-          <div class="lp-contact-item__icon">📞</div>
-          <div>
-            <div class="lp-contact-item__label">Téléphone</div>
-            <p>01 23 45 67 89</p>
-            <p class="lp-contact-item__sub">Lun-Ven · 8h00 – 17h00</p>
-          </div>
-        </div>
-        <div class="lp-contact-item">
-          <div class="lp-contact-item__icon">✉️</div>
-          <div>
-            <div class="lp-contact-item__label">Email</div>
-            <p>contact&#64;eduspace.fr</p>
-          </div>
-        </div>
-        <div class="lp-contact-item">
-          <div class="lp-contact-item__icon">🕐</div>
-          <div>
-            <div class="lp-contact-item__label">Secrétariat</div>
-            <p>Lundi – Vendredi</p>
-            <p class="lp-contact-item__sub">8h00 – 12h00 · 13h00 – 17h00</p>
-          </div>
-        </div>
 
-        <!-- CTA login -->
-        <div class="lp-contact__login-cta">
-          <div class="lp-contact__login-cta-title">Déjà inscrit ?</div>
-          <p>Accédez à votre espace personnel pour suivre la scolarité en temps réel.</p>
-          <a [routerLink]="['/login']" class="lp-btn-primary" style="display:inline-flex;gap:0.5rem;align-items:center;text-decoration:none">
-            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-            Se connecter
-          </a>
-        </div>
+          @if (visibleNews().length === 0) {
+            <div class="lp-empty">
+              <div class="lp-empty__icon">📭</div>
+              <p>Aucune actualité disponible pour le moment.</p>
+            </div>
+          } @else {
+            <div class="lp-news-list">
+              @for (item of visibleNews(); track item.id) {
+                <article class="lp-news-article">
+                  @if (item.imageUrl) {
+                    <img [src]="item.imageUrl" class="lp-news-article__img" alt="{{ item.title }}">
+                  }
+                  <div class="lp-news-article__header">
+                    <span class="lp-badge">{{ item.category }}</span>
+                    <span class="lp-news-article__date">{{ formatDate(item.date) }}</span>
+                  </div>
+                  <h3 class="lp-news-article__title">{{ item.title }}</h3>
+                  <p class="lp-news-article__content">{{ item.content }}</p>
+                </article>
+              }
+            </div>
+          }
+        </section>
       </div>
+    }
 
-      <!-- Formulaire -->
-      <form class="lp-contact__form" (submit)="$event.preventDefault()">
-        <div class="lp-form-row">
-          <div>
-            <label class="form-label">Nom complet</label>
-            <input type="text" class="form-control" placeholder="Votre nom" />
-          </div>
-          <div>
-            <label class="form-label">Email</label>
-            <input type="email" class="form-control" placeholder="votre@email.fr" />
-          </div>
-        </div>
-        <div>
-          <label class="form-label">Sujet</label>
-          <select class="form-control">
-            <option value="">Choisissez un sujet...</option>
-            <option>Inscription & dossier scolaire</option>
-            <option>Informations sur les filières</option>
-            <option>Prise de rendez-vous</option>
-            <option>Question administrative</option>
-            <option>Autre</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label">Message</label>
-          <textarea class="form-control" rows="5" placeholder="Votre message..."></textarea>
-        </div>
-        <button type="submit" class="lp-btn-primary" style="width:100%;justify-content:center">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-          Envoyer le message
-        </button>
-      </form>
-    </div>
-  </section>
+    <!-- ===== ONGLET SERVICES ===== -->
+    @if (activeTab() === 'services') {
+      <div class="lp-tab-panel">
+        @if (content().featuresVisible) {
+          <section class="lp-section">
+            <div class="lp-section__header lp-section__header--center">
+              <h2 class="lp-section__title">{{ content().featuresTitle }}</h2>
+              <p class="lp-section__sub">{{ content().featuresSubtitle }}</p>
+            </div>
+            <div class="lp-features-grid">
+              @for (feat of content().features; track feat.id) {
+                <div class="lp-feature-card">
+                  @if (feat.imageUrl) {
+                    <img [src]="feat.imageUrl" class="lp-feature-card__img" alt="{{ feat.title }}">
+                  } @else {
+                    <div class="lp-feature-card__icon">{{ feat.icon }}</div>
+                  }
+                  <h3 class="lp-feature-card__title">{{ feat.title }}</h3>
+                  <p class="lp-feature-card__desc">{{ feat.description }}</p>
+                </div>
+              }
+            </div>
+            <div class="lp-services__cta">
+              <a routerLink="/login" class="lp-btn-primary">
+                Accéder à mon espace
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </a>
+            </div>
+          </section>
+        }
+      </div>
+    }
 
-  <!-- ========= FOOTER ========= -->
+    <!-- ===== ONGLET CONTACT ===== -->
+    @if (activeTab() === 'contact') {
+      <div class="lp-tab-panel">
+        @if (content().contactVisible) {
+          <section class="lp-section">
+            <div class="lp-section__header lp-section__header--center">
+              <h2 class="lp-section__title">{{ content().contactTitle }}</h2>
+              <p class="lp-section__sub">Notre équipe est disponible pour vous aider.</p>
+            </div>
+            <div class="lp-contact-grid">
+              <div class="lp-contact-info">
+                <div class="lp-contact-card">
+                  <div class="lp-contact-item">
+                    <span class="lp-contact-item__icon">📍</span>
+                    <div>
+                      <div class="lp-contact-item__label">Adresse</div>
+                      <div class="lp-contact-item__val">{{ content().contactAddress }}</div>
+                    </div>
+                  </div>
+                  <div class="lp-contact-item">
+                    <span class="lp-contact-item__icon">📞</span>
+                    <div>
+                      <div class="lp-contact-item__label">Téléphone</div>
+                      <div class="lp-contact-item__val">{{ content().contactPhone }}</div>
+                    </div>
+                  </div>
+                  <div class="lp-contact-item">
+                    <span class="lp-contact-item__icon">✉️</span>
+                    <div>
+                      <div class="lp-contact-item__label">Email</div>
+                      <div class="lp-contact-item__val">{{ content().contactEmail }}</div>
+                    </div>
+                  </div>
+                  <div class="lp-contact-item">
+                    <span class="lp-contact-item__icon">🕐</span>
+                    <div>
+                      <div class="lp-contact-item__label">Horaires</div>
+                      <div class="lp-contact-item__val">{{ content().contactHours }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lp-contact-form-wrap">
+                <form class="lp-contact-form" (submit)="$event.preventDefault()">
+                  <h3 class="lp-contact-form__title">Envoyer un message</h3>
+                  <div class="lp-form-row">
+                    <div class="lp-form-group">
+                      <label>Nom</label>
+                      <input type="text" placeholder="Votre nom">
+                    </div>
+                    <div class="lp-form-group">
+                      <label>Email</label>
+                      <input type="email" placeholder="votre@email.fr">
+                    </div>
+                  </div>
+                  <div class="lp-form-group">
+                    <label>Sujet</label>
+                    <input type="text" placeholder="Objet de votre message">
+                  </div>
+                  <div class="lp-form-group">
+                    <label>Message</label>
+                    <textarea rows="5" placeholder="Votre message…"></textarea>
+                  </div>
+                  <button type="submit" class="lp-btn-primary">Envoyer le message</button>
+                </form>
+              </div>
+            </div>
+          </section>
+        }
+      </div>
+    }
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
   <footer class="lp-footer">
     <div class="lp-footer__inner">
-      <div class="lp-footer__brand">
-        <div class="lp-footer__logo">🏫</div>
-        <div>
-          <div class="lp-footer__name">EduSpace</div>
-          <div class="lp-footer__tagline">Portail Scolaire Numérique</div>
-        </div>
+      <div class="lp-footer__logo">
+        @if (content().schoolLogoUrl) {
+          <img [src]="content().schoolLogoUrl" class="lp-footer__logo-img" alt="Logo">
+        } @else {
+          <span>🏫</span>
+        }
+        <span>{{ content().schoolName }}</span>
       </div>
-      <div class="lp-footer__cols">
-        <div class="lp-footer__col">
-          <div class="lp-footer__col-title">Navigation</div>
-          <a class="lp-footer__link" (click)="scrollTo('accueil')">Accueil</a>
-          <a class="lp-footer__link" (click)="scrollTo('informations')">Informations</a>
-          <a class="lp-footer__link" (click)="scrollTo('contact')">Contact</a>
-        </div>
-        <div class="lp-footer__col">
-          <div class="lp-footer__col-title">Mon Espace</div>
-          <a class="lp-footer__link" [routerLink]="['/login']">Espace Élève</a>
-          <a class="lp-footer__link" [routerLink]="['/login']">Espace Parent</a>
-          <a class="lp-footer__link" [routerLink]="['/login']">Administration</a>
-        </div>
-        <div class="lp-footer__col">
-          <div class="lp-footer__col-title">Contact</div>
-          <span class="lp-footer__link">01 23 45 67 89</span>
-          <span class="lp-footer__link">contact&#64;eduspace.fr</span>
-          <span class="lp-footer__link">Paris, France</span>
-        </div>
+      <div class="lp-footer__links">
+        <button class="lp-footer__link" (click)="setTab('accueil')">Accueil</button>
+        <button class="lp-footer__link" (click)="setTab('actualites')">Actualités</button>
+        <button class="lp-footer__link" (click)="setTab('services')">Services</button>
+        <button class="lp-footer__link" (click)="setTab('contact')">Contact</button>
       </div>
-    </div>
-    <div class="lp-footer__bottom">
-      <span>© 2025 EduSpace – Portail scolaire numérique. Tous droits réservés.</span>
+      <div class="lp-footer__copy">© 2026 {{ content().schoolName }}. Tous droits réservés.</div>
     </div>
   </footer>
 
