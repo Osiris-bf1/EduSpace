@@ -1,59 +1,57 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap, map } from 'rxjs';
 import { Book } from '../models/book.model';
-
-const MOCK_BOOKS: Book[] = [
-  { id: 'b1', title: 'Les Misérables', author: 'Victor Hugo', isbn: '978-2-07-040850-4', category: 'roman', description: 'Chef-d\'œuvre de la littérature française racontant l\'histoire de Jean Valjean.', status: 'available', totalCopies: 3, availableCopies: 2, year: 1862 },
-  { id: 'b2', title: 'L\'Étranger', author: 'Albert Camus', isbn: '978-2-07-036024-7', category: 'roman', description: 'Roman emblématique de l\'absurde et de l\'existentialisme.', status: 'borrowed', borrowedBy: 'stu-1', borrowedDate: new Date('2024-11-01'), returnDate: new Date('2024-11-30'), totalCopies: 2, availableCopies: 0, year: 1942 },
-  { id: 'b3', title: 'Physique-Chimie Terminale', author: 'Collectif', isbn: '978-2-01-395678-9', category: 'science', description: 'Manuel officiel de Physique-Chimie pour la Terminale générale.', status: 'available', totalCopies: 15, availableCopies: 8, year: 2023 },
-  { id: 'b4', title: 'Mathématiques Terminale', author: 'Collectif', isbn: '978-2-01-395234-7', category: 'mathematiques', description: 'Manuel officiel de Mathématiques pour la Terminale générale.', status: 'available', totalCopies: 15, availableCopies: 5, year: 2023 },
-  { id: 'b5', title: 'Histoire de France', author: 'Jules Michelet', isbn: '978-2-07-073846-3', category: 'histoire', description: 'L\'histoire complète de France depuis les origines jusqu\'à la Révolution.', status: 'available', totalCopies: 4, availableCopies: 3, year: 1833 },
-  { id: 'b6', title: 'Le Petit Prince', author: 'Antoine de Saint-Exupéry', isbn: '978-2-07-040850-1', category: 'roman', description: 'Conte philosophique et poétique, l\'un des livres les plus lus au monde.', status: 'reserved', totalCopies: 5, availableCopies: 1, year: 1943 },
-  { id: 'b7', title: 'Madame Bovary', author: 'Gustave Flaubert', isbn: '978-2-07-041216-7', category: 'litterature', description: 'Roman réaliste qui décrit l\'ennui et les illusions romantiques d\'Emma Bovary.', status: 'available', totalCopies: 3, availableCopies: 3, year: 1857 },
-  { id: 'b8', title: 'SVT Terminale', author: 'Collectif', isbn: '978-2-01-395890-5', category: 'science', description: 'Manuel officiel de Sciences de la Vie et de la Terre pour la Terminale.', status: 'available', totalCopies: 12, availableCopies: 6, year: 2023 },
-  { id: 'b9', title: 'Philosophie Terminale', author: 'Collectif', isbn: '978-2-01-395456-3', category: 'autre', description: 'Manuel officiel de Philosophie pour la Terminale.', status: 'available', totalCopies: 10, availableCopies: 7, year: 2023 },
-  { id: 'b10', title: 'Germinal', author: 'Émile Zola', isbn: '978-2-07-040026-3', category: 'roman', description: 'Roman naturaliste sur la condition ouvrière dans les mines du Nord.', status: 'available', totalCopies: 4, availableCopies: 4, year: 1885 },
-];
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class LibraryService {
+  private _books = signal<Book[]>([]);
+
+  constructor(private http: HttpClient) {}
+
+  load(query?: string): Observable<void> {
+    const params: Record<string, string> = query ? { search: query } : {};
+    return this.http.get<Book[]>(`${environment.apiUrl}/library/books`, { params }).pipe(
+      tap(data => this._books.set(data)),
+      map(() => void 0)
+    );
+  }
+
   getAll(): Book[] {
-    return MOCK_BOOKS;
+    return this._books();
   }
 
   search(query: string): Book[] {
     const q = query.toLowerCase();
-    return MOCK_BOOKS.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.category.toLowerCase().includes(q));
+    return this._books().filter(b =>
+      b.title.toLowerCase().includes(q) ||
+      b.author.toLowerCase().includes(q) ||
+      b.category.toLowerCase().includes(q)
+    );
   }
 
   getBorrowedByUser(userId: string): Book[] {
-    return MOCK_BOOKS.filter(b => b.borrowedBy === userId);
+    return this._books().filter(b => b.borrowedBy === userId);
   }
 
-  borrow(bookId: string, userId: string): void {
-    const b = MOCK_BOOKS.find(b => b.id === bookId);
-    if (b && b.availableCopies > 0) {
-      b.status = 'borrowed';
-      b.borrowedBy = userId;
-      b.borrowedDate = new Date();
-      b.returnDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
-      b.availableCopies--;
-    }
+  borrow(bookId: string, userId: string): Observable<void> {
+    return this.http.post<Book>(`${environment.apiUrl}/library/books/${bookId}/borrow`, {}).pipe(
+      tap(updated => this._books.update(list => list.map(b => b.id === bookId ? updated : b))),
+      map(() => void 0)
+    );
   }
 
-  returnBook(bookId: string): void {
-    const b = MOCK_BOOKS.find(b => b.id === bookId);
-    if (b) {
-      b.status = b.availableCopies + 1 < b.totalCopies ? 'available' : 'available';
-      b.borrowedBy = undefined;
-      b.borrowedDate = undefined;
-      b.returnDate = undefined;
-      b.availableCopies++;
-    }
+  returnBook(bookId: string): Observable<void> {
+    return this.http.post<Book>(`${environment.apiUrl}/library/books/${bookId}/return`, {}).pipe(
+      tap(updated => this._books.update(list => list.map(b => b.id === bookId ? updated : b))),
+      map(() => void 0)
+    );
   }
 
-  add(book: Omit<Book, 'id'>): Book {
-    const newBook = { ...book, id: `b-${Date.now()}` };
-    MOCK_BOOKS.push(newBook);
-    return newBook;
+  add(book: Omit<Book, 'id'>): Observable<Book> {
+    return this.http.post<Book>(`${environment.apiUrl}/library/books`, book).pipe(
+      tap(b => this._books.update(list => [...list, b]))
+    );
   }
 }

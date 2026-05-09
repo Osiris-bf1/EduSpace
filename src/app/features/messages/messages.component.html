@@ -1,22 +1,19 @@
 <div class="messages-page">
 
   <!-- Header -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Messagerie</h1>
-      @if (unreadCount > 0) {
-        <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">
-          <span style="color:var(--primary);font-weight:600">{{ unreadCount }}</span> message(s) non lu(s)
-        </p>
-      }
-    </div>
+  <app-page-header title="Messagerie">
+    @if (unreadCount > 0) {
+      <p header-subtitle style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">
+        <span style="color:var(--primary);font-weight:600">{{ unreadCount }}</span> message(s) non lu(s)
+      </p>
+    }
     @if (auth.hasRole('admin')) {
-      <button (click)="showCompose.set(!showCompose())" class="btn btn-primary">
+      <button header-actions (click)="showCompose.set(!showCompose())" class="btn btn-primary">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
         Nouveau message
       </button>
     }
-  </div>
+  </app-page-header>
 
   <!-- Formulaire composition -->
   @if (showCompose() && auth.hasRole('admin')) {

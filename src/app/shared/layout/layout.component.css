@@ -121,6 +121,42 @@
 .sidebar__link--active:hover {
   background: var(--primary-dark);
 }
+.sidebar__group-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sidebar-text);
+  opacity: 0.55;
+  padding: 0.75rem 0.875rem 0.25rem;
+  margin-top: 0.25rem;
+  cursor: pointer;
+  transition: opacity var(--transition);
+}
+.sidebar__group-label:hover { opacity: 0.85; }
+
+.sidebar__group-chevron {
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+  transform: rotate(-90deg);
+}
+.sidebar__group-chevron--open {
+  transform: rotate(0deg);
+}
+
+.sidebar__group-items {
+  overflow: hidden;
+  max-height: 400px;
+  transition: max-height 0.25s ease;
+}
+.sidebar__group-items--collapsed {
+  max-height: 0;
+}
+
 .sidebar__link-icon {
   font-size: 1rem;
   width: 22px;

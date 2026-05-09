@@ -1,8 +1,6 @@
 /* ===== PAGE ===== */
 .grades-page { padding: 2rem; animation: fadeIn 0.25s ease; }
 @media (max-width: 768px) { .grades-page { padding: 1rem; } }
-.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; flex-wrap: wrap; }
-.page-subtitle { font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem; }
 
 /* ===== BANNER ===== */
 .grades-banner {

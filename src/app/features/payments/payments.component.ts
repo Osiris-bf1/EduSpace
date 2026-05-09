@@ -1,22 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { PaymentService } from '../../core/services/payment.service';
 import { Payment } from '../../core/models/payment.model';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-payments',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PageHeaderComponent],
   templateUrl: './payments.component.html',
   styleUrl: './payments.component.css',
 })
-export class PaymentsComponent {
+export class PaymentsComponent implements OnInit {
   showAddForm = false;
   newPayment: Partial<Payment> = {};
 
   constructor(public auth: AuthService, public paymentService: PaymentService) {}
+
+  ngOnInit() {
+    this.paymentService.load().subscribe();
+  }
 
   get targetStudentId(): string {
     const user = this.auth.currentUser();
@@ -25,7 +30,8 @@ export class PaymentsComponent {
   }
 
   get payments(): Payment[] {
-    return this.paymentService.getByStudent(this.targetStudentId).sort((a, b) => new Date(b.dueDate).getTime() - new Date(a.dueDate).getTime());
+    return this.paymentService.getByStudent(this.targetStudentId)
+      .sort((a, b) => new Date(b.dueDate).getTime() - new Date(a.dueDate).getTime());
   }
 
   get stats() {
@@ -48,23 +54,24 @@ export class PaymentsComponent {
   }
 
   markAsPaid(id: string) {
-    this.paymentService.markAsPaid(id);
+    this.paymentService.markAsPaid(id).subscribe();
   }
 
   addPayment() {
     if (!this.newPayment.label || !this.newPayment.amount) return;
     this.paymentService.add({
       studentId: this.targetStudentId,
-      label: this.newPayment.label!,
-      amount: this.newPayment.amount!,
-      currency: 'EUR',
-      category: this.newPayment.category ?? 'autre',
-      status: 'pending',
-      dueDate: this.newPayment.dueDate ? new Date(this.newPayment.dueDate) : new Date(),
+      label:     this.newPayment.label!,
+      amount:    this.newPayment.amount!,
+      currency:  'EUR',
+      category:  this.newPayment.category ?? 'autre',
+      status:    'pending',
+      dueDate:   this.newPayment.dueDate ? new Date(this.newPayment.dueDate) : new Date(),
       description: this.newPayment.description,
+    }).subscribe(() => {
+      this.newPayment = {};
+      this.showAddForm = false;
     });
-    this.newPayment = {};
-    this.showAddForm = false;
   }
 
   formatDate(d: Date | string): string {

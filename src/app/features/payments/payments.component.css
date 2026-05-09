@@ -1,7 +1,6 @@
 /* ===== PAGE ===== */
 .payments-page { padding: 2rem; animation: fadeIn 0.25s ease; }
 @media (max-width: 768px) { .payments-page { padding: 1rem; } }
-.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; flex-wrap: wrap; }
 
 /* ===== STATS ===== */
 .pay-stats {

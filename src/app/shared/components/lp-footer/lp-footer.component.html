@@ -1,0 +1,19 @@
+<footer class="lp-footer">
+  <div class="lp-footer__inner">
+    <div class="lp-footer__logo">
+      @if (content.schoolLogoUrl) {
+        <img [src]="content.schoolLogoUrl" class="lp-footer__logo-img" alt="Logo">
+      } @else {
+        <span>🏫</span>
+      }
+      <span>{{ content.schoolName }}</span>
+    </div>
+    <div class="lp-footer__links">
+      <button class="lp-footer__link" (click)="tabChange.emit('accueil')">Accueil</button>
+      <button class="lp-footer__link" (click)="tabChange.emit('actualites')">Actualités</button>
+      <button class="lp-footer__link" (click)="tabChange.emit('services')">Services</button>
+      <button class="lp-footer__link" (click)="tabChange.emit('contact')">Contact</button>
+    </div>
+    <div class="lp-footer__copy">© {{ year }} {{ content.schoolName }}. Tous droits réservés.</div>
+  </div>
+</footer>

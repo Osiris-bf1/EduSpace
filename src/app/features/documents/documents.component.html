@@ -1,18 +1,14 @@
 <div class="docs-page">
 
   <!-- Header -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Documents administratifs</h1>
-      <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">{{ documents.length }} document(s) disponible(s)</p>
-    </div>
+  <app-page-header title="Documents administratifs" [subtitle]="documents.length + ' document(s) disponible(s)'">
     @if (auth.hasRole('admin')) {
-      <button (click)="showAddForm = !showAddForm" class="btn btn-primary">
+      <button header-actions (click)="showAddForm = !showAddForm" class="btn btn-primary">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         Ajouter
       </button>
     }
-  </div>
+  </app-page-header>
 
   <!-- Formulaire -->
   @if (showAddForm && auth.hasRole('admin')) {

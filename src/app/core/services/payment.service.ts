@@ -1,30 +1,37 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap, map } from 'rxjs';
 import { Payment } from '../models/payment.model';
-
-const MOCK_PAYMENTS: Payment[] = [
-  { id: 'p1', studentId: 'stu-1', label: 'Frais de scolarité - Trimestre 1', amount: 850, currency: 'EUR', category: 'scolarite', status: 'paid', dueDate: new Date('2024-09-15'), paidDate: new Date('2024-09-10'), description: 'Frais du 1er trimestre scolaire' },
-  { id: 'p2', studentId: 'stu-1', label: 'Cantine scolaire - Octobre', amount: 120, currency: 'EUR', category: 'cantine', status: 'paid', dueDate: new Date('2024-10-01'), paidDate: new Date('2024-09-30') },
-  { id: 'p3', studentId: 'stu-1', label: 'Transport scolaire - Trimestre 1', amount: 210, currency: 'EUR', category: 'transport', status: 'paid', dueDate: new Date('2024-09-20'), paidDate: new Date('2024-09-18') },
-  { id: 'p4', studentId: 'stu-1', label: 'Frais de scolarité - Trimestre 2', amount: 850, currency: 'EUR', category: 'scolarite', status: 'pending', dueDate: new Date('2025-01-15'), description: 'Frais du 2ème trimestre scolaire' },
-  { id: 'p5', studentId: 'stu-1', label: 'Cantine scolaire - Novembre', amount: 120, currency: 'EUR', category: 'cantine', status: 'overdue', dueDate: new Date('2024-11-01'), description: 'En retard de paiement' },
-  { id: 'p6', studentId: 'stu-1', label: 'Voyage scolaire - Rome', amount: 450, currency: 'EUR', category: 'activite', status: 'partial', paidAmount: 200, dueDate: new Date('2025-02-01'), description: 'Voyage culturel en Italie' },
-];
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class PaymentService {
+  private _payments = signal<Payment[]>([]);
+
+  constructor(private http: HttpClient) {}
+
+  load(studentId?: string): Observable<void> {
+    const params: Record<string, string> = studentId ? { studentId } : {};
+    return this.http.get<Payment[]>(`${environment.apiUrl}/payments`, { params }).pipe(
+      tap(data => this._payments.set(data)),
+      map(() => void 0)
+    );
+  }
+
   getByStudent(studentId: string): Payment[] {
-    return MOCK_PAYMENTS.filter(p => p.studentId === studentId);
+    return this._payments().filter(p => p.studentId === studentId);
   }
 
   getAll(): Payment[] {
-    return MOCK_PAYMENTS;
+    return this._payments();
   }
 
   getStats(studentId: string) {
     const payments = this.getByStudent(studentId);
     const totalDue = payments.reduce((s, p) => s + p.amount, 0);
-    const totalPaid = payments.filter(p => p.status === 'paid').reduce((s, p) => s + p.amount, 0)
-      + payments.filter(p => p.status === 'partial').reduce((s, p) => s + (p.paidAmount || 0), 0);
+    const totalPaid =
+      payments.filter(p => p.status === 'paid').reduce((s, p) => s + p.amount, 0) +
+      payments.filter(p => p.status === 'partial').reduce((s, p) => s + (p.paidAmount ?? 0), 0);
     return {
       totalDue,
       totalPaid,
@@ -33,14 +40,16 @@ export class PaymentService {
     };
   }
 
-  add(payment: Omit<Payment, 'id'>): Payment {
-    const newPayment = { ...payment, id: `p-${Date.now()}` };
-    MOCK_PAYMENTS.push(newPayment);
-    return newPayment;
+  add(payment: Omit<Payment, 'id'>): Observable<Payment> {
+    return this.http.post<Payment>(`${environment.apiUrl}/payments`, payment).pipe(
+      tap(p => this._payments.update(list => [...list, p]))
+    );
   }
 
-  markAsPaid(id: string): void {
-    const p = MOCK_PAYMENTS.find(p => p.id === id);
-    if (p) { p.status = 'paid'; p.paidDate = new Date(); p.paidAmount = p.amount; }
+  markAsPaid(id: string): Observable<void> {
+    return this.http.patch<Payment>(`${environment.apiUrl}/payments/${id}/pay`, {}).pipe(
+      tap(updated => this._payments.update(list => list.map(p => p.id === id ? updated : p))),
+      map(() => void 0)
+    );
   }
 }

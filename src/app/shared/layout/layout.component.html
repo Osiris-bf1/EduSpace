@@ -29,18 +29,31 @@
 
     <!-- Navigation -->
     <nav class="sidebar__nav">
-      @for (item of filteredNav; track item.route) {
-        <a
-          [routerLink]="item.route"
-          class="sidebar__link"
-          [class.sidebar__link--active]="isActive(item.route)"
-        >
-          <span class="sidebar__link-icon">{{ item.icon }}</span>
-          <span class="sidebar__link-label">{{ item.label }}</span>
-          @if (item.badge && item.badge() > 0) {
-            <span class="sidebar__badge">{{ item.badge() }}</span>
+      @for (group of groupedNav; track group.label) {
+        @if (group.label) {
+          <button class="sidebar__group-label" (click)="toggleGroup(group.label)">
+            <span>{{ group.label }}</span>
+            <svg class="sidebar__group-chevron" [class.sidebar__group-chevron--open]="isGroupOpen(group.label)"
+              width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+        }
+        <div class="sidebar__group-items" [class.sidebar__group-items--collapsed]="group.label && !isGroupOpen(group.label)">
+          @for (item of group.items; track item.route) {
+            <a
+              [routerLink]="item.route"
+              class="sidebar__link"
+              [class.sidebar__link--active]="isActive(item.route)"
+            >
+              <span class="sidebar__link-icon">{{ item.icon }}</span>
+              <span class="sidebar__link-label">{{ item.label }}</span>
+              @if (item.badge && item.badge() > 0) {
+                <span class="sidebar__badge">{{ item.badge() }}</span>
+              }
+            </a>
           }
-        </a>
+        </div>
       }
     </nav>
 

@@ -1,4 +1,5 @@
 export type UserRole = 'student' | 'parent' | 'admin';
+export type UserStatus = 'active' | 'inactive';
 
 export interface User {
   id: string;
@@ -6,6 +7,7 @@ export interface User {
   lastName: string;
   email: string;
   role: UserRole;
+  status: UserStatus;
   avatar?: string;
   class?: string;
   childId?: string; // for parent role

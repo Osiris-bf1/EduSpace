@@ -1,0 +1,104 @@
+/* ===== CARD (grille accueil) ===== */
+.lp-news-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.lp-news-card:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
+.lp-news-card__img {
+  width: 100%;
+  aspect-ratio: 16/7;
+  object-fit: cover;
+  display: block;
+}
+.lp-news-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  padding: 1.25rem;
+}
+.lp-news-card__cat {
+  display: inline-block;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  align-self: flex-start;
+}
+.lp-news-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+.lp-news-card__excerpt {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0;
+  flex: 1;
+}
+.lp-news-card__footer { margin-top: auto; padding-top: 0.5rem; }
+.lp-news-card__date { font-size: 0.75rem; color: var(--text-muted); }
+
+/* ===== ARTICLE (liste actualités) ===== */
+.lp-news-article {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+.lp-news-article:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+.lp-news-article__img {
+  width: 100%;
+  aspect-ratio: 21/6;
+  object-fit: cover;
+  display: block;
+}
+.lp-news-article__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 1.5rem 1.5rem 0;
+}
+.lp-news-article__date { font-size: 0.8rem; color: var(--text-muted); }
+.lp-news-article__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 0.5rem;
+  padding: 0 1.5rem;
+}
+.lp-news-article__content {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0 1.5rem 1.5rem;
+}
+
+.lp-badge {
+  display: inline-block;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

@@ -1,22 +1,29 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap, map } from 'rxjs';
 import { Absence } from '../models/absence.model';
-
-const MOCK_ABSENCES: Absence[] = [
-  { id: 'a1', studentId: 'stu-1', date: new Date('2024-10-02'), startTime: '08:00', endTime: '10:00', subject: 'Mathématiques', type: 'absence', status: 'justified', reason: 'Rendez-vous médical', teacher: 'M. Dupont' },
-  { id: 'a2', studentId: 'stu-1', date: new Date('2024-10-15'), startTime: '14:00', endTime: '14:15', subject: 'Anglais', type: 'retard', status: 'unjustified', teacher: 'Mme Smith' },
-  { id: 'a3', studentId: 'stu-1', date: new Date('2024-11-05'), startTime: '08:00', endTime: '16:00', subject: undefined, type: 'absence', status: 'justified', reason: 'Maladie', teacher: undefined },
-  { id: 'a4', studentId: 'stu-1', date: new Date('2024-11-20'), startTime: '10:15', endTime: '10:30', subject: 'SVT', type: 'retard', status: 'pending', teacher: 'Mme Leroy' },
-  { id: 'a5', studentId: 'stu-1', date: new Date('2024-12-03'), startTime: '08:00', endTime: '12:00', subject: undefined, type: 'absence', status: 'unjustified', teacher: undefined },
-];
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AbsenceService {
+  private _absences = signal<Absence[]>([]);
+
+  constructor(private http: HttpClient) {}
+
+  load(studentId?: string): Observable<void> {
+    const params: Record<string, string> = studentId ? { studentId } : {};
+    return this.http.get<Absence[]>(`${environment.apiUrl}/absences`, { params }).pipe(
+      tap(data => this._absences.set(data)),
+      map(() => void 0)
+    );
+  }
+
   getByStudent(studentId: string): Absence[] {
-    return MOCK_ABSENCES.filter(a => a.studentId === studentId);
+    return this._absences().filter(a => a.studentId === studentId);
   }
 
   getAll(): Absence[] {
-    return MOCK_ABSENCES;
+    return this._absences();
   }
 
   getStats(studentId: string) {
@@ -31,14 +38,44 @@ export class AbsenceService {
     };
   }
 
-  update(id: string, status: Absence['status'], reason?: string): void {
-    const a = MOCK_ABSENCES.find(a => a.id === id);
-    if (a) { a.status = status; if (reason) a.reason = reason; }
+  add(absence: Omit<Absence, 'id'>): Observable<Absence> {
+    return this.http.post<Absence>(`${environment.apiUrl}/absences`, absence).pipe(
+      tap(a => this._absences.update(list => [...list, a]))
+    );
   }
 
-  add(absence: Omit<Absence, 'id'>): Absence {
-    const newAbsence = { ...absence, id: `a-${Date.now()}` };
-    MOCK_ABSENCES.push(newAbsence);
-    return newAbsence;
+  update(id: string, status: Absence['status'], reason?: string): Observable<void> {
+    return this.http.patch<Absence>(`${environment.apiUrl}/absences/${id}/status`, { status, reason }).pipe(
+      tap(updated => this._absences.update(list => list.map(a => a.id === id ? updated : a))),
+      map(() => void 0)
+    );
+  }
+
+  submitJustification(id: string, comment: string, file?: File): Observable<void> {
+    const formData = new FormData();
+    formData.append('comment', comment);
+    if (file) formData.append('file', file);
+    return this.http.post<void>(`${environment.apiUrl}/absences/${id}/justification`, formData).pipe(
+      tap(() => this._absences.update(list =>
+        list.map(a => a.id === id
+          ? { ...a, justificationRequested: true, justificationComment: comment }
+          : a
+        )
+      ))
+    );
+  }
+
+  validateJustification(id: string): Observable<void> {
+    return this.http.post<Absence>(`${environment.apiUrl}/absences/${id}/justification/validate`, {}).pipe(
+      tap(updated => this._absences.update(list => list.map(a => a.id === id ? updated : a))),
+      map(() => void 0)
+    );
+  }
+
+  rejectJustification(id: string): Observable<void> {
+    return this.http.post<Absence>(`${environment.apiUrl}/absences/${id}/justification/reject`, {}).pipe(
+      tap(updated => this._absences.update(list => list.map(a => a.id === id ? updated : a))),
+      map(() => void 0)
+    );
   }
 }

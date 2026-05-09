@@ -1,153 +1,440 @@
 <div class="users-page">
 
   <!-- Header -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Gestion des utilisateurs</h1>
-      <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">Administration des comptes</p>
-    </div>
-    <button (click)="showAddForm.set(!showAddForm())" class="btn btn-primary">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-      Ajouter un utilisateur
+  <app-page-header title="Gestion des utilisateurs" subtitle="Administration des comptes">
+    @if (activeTab() === 'users') {
+      <button header-actions (click)="showAddForm.set(!showAddForm())" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Ajouter
+      </button>
+    }
+  </app-page-header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'users'"   (click)="activeTab.set('users')">
+      👥 Utilisateurs <span class="tab-count">{{ stats.students + stats.parents + stats.admins }}</span>
+    </button>
+    <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'classes'" (click)="activeTab.set('classes')">
+      🏫 Classes <span class="tab-count">{{ classService.classes().length }}</span>
+    </button>
+    <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'import'"  (click)="activeTab.set('import')">
+      📥 Import élèves
     </button>
   </div>
 
-  <!-- Stats -->
-  <div class="users-stats">
-    <div class="users-stat users-stat--student">
-      <div class="users-stat__num">{{ stats.students }}</div>
-      <div class="users-stat__lbl">Élèves</div>
-    </div>
-    <div class="users-stat users-stat--parent">
-      <div class="users-stat__num">{{ stats.parents }}</div>
-      <div class="users-stat__lbl">Parents</div>
-    </div>
-    <div class="users-stat users-stat--admin">
-      <div class="users-stat__num">{{ stats.admins }}</div>
-      <div class="users-stat__lbl">Admins</div>
-    </div>
-  </div>
+  <!-- ==================== TAB : UTILISATEURS ==================== -->
+  @if (activeTab() === 'users') {
 
-  <!-- Formulaire -->
-  @if (showAddForm()) {
-    <div class="form-card">
-      <h3 class="form-card__title">Nouvel utilisateur</h3>
-      <div class="form-grid">
-        <input type="text" [(ngModel)]="newUser.firstName" class="form-control" placeholder="Prénom *" />
-        <input type="text" [(ngModel)]="newUser.lastName" class="form-control" placeholder="Nom *" />
-        <input type="email" [(ngModel)]="newUser.email" class="form-control" placeholder="Email *" />
-        <select [(ngModel)]="newUser.role" class="form-control">
-          <option value="">Rôle *</option>
-          <option value="student">Élève</option>
-          <option value="parent">Parent</option>
-          <option value="admin">Administrateur</option>
-        </select>
-        <input type="text" [(ngModel)]="newUser.class" class="form-control" placeholder="Classe (élèves)" />
-        <input type="tel" [(ngModel)]="newUser.phone" class="form-control" placeholder="Téléphone" />
+    <!-- Stats -->
+    <div class="users-stats">
+      <div class="users-stat users-stat--student">
+        <div class="users-stat__num">{{ stats.students }}</div>
+        <div class="users-stat__lbl">Élèves</div>
       </div>
-      <div class="form-footer">
-        <span class="form-hint">Mot de passe par défaut : <code>Bienvenue1!</code></span>
-        <div style="display:flex;gap:0.5rem">
-          <button (click)="showAddForm.set(false)" class="btn btn-secondary btn-sm">Annuler</button>
-          <button (click)="addUser()" class="btn btn-primary btn-sm">Créer le compte</button>
+      <div class="users-stat users-stat--parent">
+        <div class="users-stat__num">{{ stats.parents }}</div>
+        <div class="users-stat__lbl">Parents</div>
+      </div>
+      <div class="users-stat users-stat--admin">
+        <div class="users-stat__num">{{ stats.admins }}</div>
+        <div class="users-stat__lbl">Admins</div>
+      </div>
+    </div>
+
+    <!-- Formulaire ajout -->
+    @if (showAddForm()) {
+      <div class="form-card">
+        <h3 class="form-card__title">Nouvel utilisateur</h3>
+        <div class="form-grid">
+          <input type="text"  [(ngModel)]="newUser.firstName" class="form-control" placeholder="Prénom *" />
+          <input type="text"  [(ngModel)]="newUser.lastName"  class="form-control" placeholder="Nom *" />
+          <input type="email" [(ngModel)]="newUser.email"     class="form-control" placeholder="Email (généré si vide)" />
+          <select [(ngModel)]="newUser.role" class="form-control">
+            <option value="">Rôle *</option>
+            <option value="student">Élève</option>
+            <option value="parent">Parent</option>
+            <option value="admin">Administrateur</option>
+          </select>
+          <input type="text" [(ngModel)]="newUser.class" class="form-control" placeholder="Classe (élèves)" />
+          <input type="tel"  [(ngModel)]="newUser.phone" class="form-control" placeholder="Téléphone" />
         </div>
+        <div class="form-footer">
+          <span class="form-hint">Mot de passe par défaut : <code>Bienvenue1!</code></span>
+          <div style="display:flex;gap:0.5rem">
+            <button (click)="showAddForm.set(false)" class="btn btn-secondary btn-sm">Annuler</button>
+            <button (click)="askAddUser()" class="btn btn-primary btn-sm"
+              [disabled]="!newUser.firstName || !newUser.lastName || !newUser.role">
+              Créer le compte
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Filtres -->
+    <div class="users-filters">
+      <div class="search-wrap">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+        <input type="text" class="search-input" placeholder="Rechercher par nom, email…"
+          [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" />
+      </div>
+      <select class="form-control" style="width:auto"
+        [value]="filterRole()" (change)="filterRole.set($any($event.target).value)">
+        <option value="all">Tous les rôles</option>
+        <option value="student">Élèves</option>
+        <option value="parent">Parents</option>
+        <option value="admin">Admins</option>
+      </select>
+    </div>
+
+    <!-- Table desktop -->
+    <div class="users-table-wrap desktop-only">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Utilisateur</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Classe</th>
+            <th>Statut</th>
+            <th>Créé le</th>
+            <th style="width:80px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users; track user.id) {
+            <tr [class.row-inactive]="user.status === 'inactive'">
+              <td>
+                <div class="user-cell">
+                  <div class="avatar avatar-sm" [ngClass]="'avatar-' + user.role">
+                    {{ user.firstName[0] }}{{ user.lastName[0] }}
+                  </div>
+                  <div>
+                    <div class="user-cell__name">{{ user.firstName }} {{ user.lastName }}</div>
+                    @if (user.phone) { <div class="user-cell__phone">{{ user.phone }}</div> }
+                  </div>
+                </div>
+              </td>
+              <td class="user-email">{{ user.email }}</td>
+              <td>
+                <span class="badge" [ngClass]="roleBadge(user.role)">{{ roleAvatar(user.role) }} {{ roleLabel(user.role) }}</span>
+              </td>
+              <td class="user-class">{{ user.class ?? '—' }}</td>
+              <td>
+                <button class="status-toggle"
+                  [class.status-toggle--active]="user.status === 'active'"
+                  [class.status-toggle--inactive]="user.status === 'inactive'"
+                  [disabled]="user.id === auth.currentUser()?.id"
+                  (click)="askToggleStatus(user)"
+                  [title]="user.status === 'active' ? 'Cliquer pour désactiver' : 'Cliquer pour activer'">
+                  {{ user.status === 'active' ? '✅ Actif' : '🚫 Inactif' }}
+                </button>
+              </td>
+              <td class="user-date">{{ formatDate(user.createdAt) }}</td>
+              <td>
+                @if (user.id !== auth.currentUser()?.id) {
+                  <div class="row-actions">
+                    <button (click)="openEdit(user)" class="btn-icon" title="Modifier">
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                      </svg>
+                    </button>
+                    <button (click)="askDelete(user)" class="btn-icon btn-icon--danger" title="Supprimer">
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      </svg>
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (users.length === 0) {
+        <div class="empty-state">
+          <span class="icon">👥</span>
+          <h3>Aucun utilisateur trouvé</h3>
+        </div>
+      }
+    </div>
+
+    <!-- Cards mobile -->
+    <div class="users-cards mobile-only">
+      @for (user of users; track user.id) {
+        <div class="user-card" [class.user-card--inactive]="user.status === 'inactive'">
+          <div class="user-card__top">
+            <div class="user-card__info">
+              <div class="avatar avatar-md" [ngClass]="'avatar-' + user.role">
+                {{ user.firstName[0] }}{{ user.lastName[0] }}
+              </div>
+              <div>
+                <div class="user-card__name">{{ user.firstName }} {{ user.lastName }}</div>
+                <div class="user-card__email">{{ user.email }}</div>
+              </div>
+            </div>
+            @if (user.id !== auth.currentUser()?.id) {
+              <div class="row-actions">
+                <button (click)="openEdit(user)" class="btn-icon" title="Modifier">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button (click)="askDelete(user)" class="btn-icon btn-icon--danger" title="Supprimer">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            }
+          </div>
+          <div class="user-card__tags">
+            <span class="badge" [ngClass]="roleBadge(user.role)">{{ roleLabel(user.role) }}</span>
+            @if (user.class) { <span class="badge badge-info">{{ user.class }}</span> }
+            <button class="status-toggle status-toggle--sm"
+              [class.status-toggle--active]="user.status === 'active'"
+              [class.status-toggle--inactive]="user.status === 'inactive'"
+              [disabled]="user.id === auth.currentUser()?.id"
+              (click)="askToggleStatus(user)">
+              {{ user.status === 'active' ? '✅ Actif' : '🚫 Inactif' }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ==================== TAB : CLASSES ==================== -->
+  @if (activeTab() === 'classes') {
+    <div class="classes-section">
+
+      <div class="classes-grid">
+        @for (cls of classService.classes(); track cls) {
+          <div class="class-card">
+            <span class="class-card__icon">🏫</span>
+            <span class="class-card__name">{{ cls }}</span>
+            <button class="class-card__del btn-icon btn-icon--danger" (click)="askRemoveClass(cls)" title="Supprimer">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </div>
+        }
+        @if (classService.classes().length === 0) {
+          <div class="empty-state">
+            <span class="icon">🏫</span>
+            <h3>Aucune classe définie</h3>
+            <p>Ajoutez une classe ci-dessous.</p>
+          </div>
+        }
+      </div>
+
+      <div class="class-add-form">
+        <h3 class="class-add-form__title">Ajouter une classe</h3>
+        <div class="class-add-row">
+          <input type="text" [(ngModel)]="newClassName" class="form-control"
+            placeholder="Ex : Terminale D, Seconde A…" (keydown.enter)="addClass()" />
+          <button (click)="addClass()" class="btn btn-primary">Ajouter</button>
+        </div>
+        @if (classError) { <p class="class-error">{{ classError }}</p> }
       </div>
     </div>
   }
 
-  <!-- Filtres -->
-  <div class="users-filters">
-    <div class="search-wrap">
-      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
-      <input type="text" class="search-input" placeholder="Rechercher..."
-        [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" />
-    </div>
-    <select class="form-control" style="width:auto"
-      [value]="filterRole()" (change)="filterRole.set($any($event.target).value)">
-      <option value="all">Tous les rôles</option>
-      <option value="student">Élèves</option>
-      <option value="parent">Parents</option>
-      <option value="admin">Admins</option>
-    </select>
-  </div>
+  <!-- ==================== TAB : IMPORT ==================== -->
+  @if (activeTab() === 'import') {
+    <div class="import-section">
 
-  <!-- Table desktop -->
-  <div class="users-table-wrap desktop-only">
-    <table class="users-table">
-      <thead>
-        <tr>
-          <th>Utilisateur</th>
-          <th>Email</th>
-          <th>Rôle</th>
-          <th>Classe</th>
-          <th>Créé le</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (user of users; track user.id) {
-          <tr>
-            <td>
-              <div class="user-cell">
-                <div class="avatar avatar-sm" [ngClass]="'avatar-' + user.role">
-                  {{ user.firstName[0] }}{{ user.lastName[0] }}
-                </div>
-                <div>
-                  <div class="user-cell__name">{{ user.firstName }} {{ user.lastName }}</div>
-                  @if (user.phone) { <div class="user-cell__phone">{{ user.phone }}</div> }
-                </div>
-              </div>
-            </td>
-            <td class="user-email">{{ user.email }}</td>
-            <td>
-              <span class="badge" [ngClass]="roleBadge(user.role)">{{ roleAvatar(user.role) }} {{ roleLabel(user.role) }}</span>
-            </td>
-            <td class="user-class">{{ user.class ?? '—' }}</td>
-            <td class="user-date">{{ formatDate(user.createdAt) }}</td>
-            <td>
-              @if (user.id !== auth.currentUser()?.id) {
-                <button (click)="deleteUser(user.id)" class="btn-icon" title="Supprimer">
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                </button>
+      @if (importDone()) {
+        <div class="import-success">
+          <div class="import-success__icon">🎉</div>
+          <h3 class="import-success__title">Import réussi !</h3>
+          <p class="import-success__msg">
+            <strong>{{ importedCount }}</strong> compte{{ importedCount > 1 ? 's' : '' }} élève créé{{ importedCount > 1 ? 's' : '' }}
+            dans la classe <strong>{{ selectedClass() }}</strong>.
+          </p>
+          <p class="import-success__hint">Mot de passe par défaut : <code>Bienvenue1!</code></p>
+          <div style="display:flex;gap:0.75rem;margin-top:1.5rem;flex-wrap:wrap;justify-content:center">
+            <button (click)="resetImport()" class="btn btn-secondary">Nouvel import</button>
+            <button (click)="activeTab.set('users')" class="btn btn-primary">Voir les utilisateurs</button>
+          </div>
+        </div>
+
+      } @else {
+
+        <div class="import-card">
+          <h3 class="import-card__title">Étape 1 — Classe & fichier</h3>
+
+          <div class="import-row">
+            <label class="import-label">Classe de destination <span class="form-required">*</span></label>
+            <select class="form-control" [value]="selectedClass()" (change)="selectedClass.set($any($event.target).value)">
+              <option value="">Sélectionner une classe…</option>
+              @for (cls of classService.classes(); track cls) {
+                <option [value]="cls">{{ cls }}</option>
               }
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    @if (users.length === 0) {
-      <div class="empty-state">
-        <span class="icon">👥</span>
-        <h3>Aucun utilisateur trouvé</h3>
-      </div>
-    }
-  </div>
+            </select>
+            @if (classService.classes().length === 0) {
+              <p class="import-warn">⚠️ Aucune classe disponible.
+                <button class="link-btn" (click)="activeTab.set('classes')">Créez une classe d'abord.</button>
+              </p>
+            }
+          </div>
 
-  <!-- Cards mobile -->
-  <div class="users-cards mobile-only">
-    @for (user of users; track user.id) {
-      <div class="user-card">
-        <div class="user-card__top">
-          <div class="user-card__info">
-            <div class="avatar avatar-md" [ngClass]="'avatar-' + user.role">
-              {{ user.firstName[0] }}{{ user.lastName[0] }}
+          <div class="import-row">
+            <label class="import-label">Fichier CSV <span class="form-required">*</span></label>
+            <div class="import-file-zone" (click)="csvInput.click()">
+              @if (importFileName) {
+                <span class="import-file-zone__name">📄 {{ importFileName }}</span>
+              } @else {
+                <div class="import-file-zone__placeholder">
+                  <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                  </svg>
+                  <span>Cliquer pour sélectionner un fichier CSV</span>
+                  <span class="import-file-zone__hint">Séparateur <strong>;</strong> — Colonnes : Prénom, Nom, Téléphone (optionnel)</span>
+                </div>
+              }
+              <input #csvInput type="file" accept=".csv,.txt" (change)="onFileSelected($event)" style="display:none" />
             </div>
-            <div>
-              <div class="user-card__name">{{ user.firstName }} {{ user.lastName }}</div>
-              <div class="user-card__email">{{ user.email }}</div>
+            <button (click)="downloadTemplate()" class="link-btn" style="margin-top:0.5rem">
+              ⬇️ Télécharger le modèle CSV
+            </button>
+            @if (importError) { <p class="import-error">{{ importError }}</p> }
+          </div>
+        </div>
+
+        @if (importRows().length > 0) {
+          <div class="import-card">
+            <div class="import-preview-header">
+              <h3 class="import-card__title">Étape 2 — Aperçu ({{ importRows().length }} lignes)</h3>
+              <div class="import-preview-legend">
+                <span class="legend-ok">✅ {{ importReadyCount }} à créer</span>
+                <span class="legend-dup">⚠️ {{ importRows().length - importReadyCount }} doublon(s)</span>
+              </div>
+            </div>
+
+            <div class="import-table-wrap">
+              <table class="import-table">
+                <thead>
+                  <tr>
+                    <th>Prénom</th><th>Nom</th><th>Email généré</th><th>Téléphone</th><th>Statut</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of importRows(); track $index) {
+                    <tr [class.import-row-dup]="row.importStatus === 'duplicate'">
+                      <td>{{ row.firstName }}</td>
+                      <td>{{ row.lastName }}</td>
+                      <td class="import-email">{{ row.email }}</td>
+                      <td>{{ row.phone ?? '—' }}</td>
+                      <td>
+                        @if (row.importStatus === 'ok') {
+                          <span class="badge badge-success">✅ OK</span>
+                        } @else {
+                          <span class="badge badge-warning">⚠️ Doublon</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="import-confirm-bar">
+              <button (click)="resetImport()" class="btn btn-secondary btn-sm">Annuler</button>
+              <button
+                (click)="askConfirmImport()"
+                class="btn btn-primary btn-sm"
+                [disabled]="!selectedClass() || importReadyCount === 0">
+                Créer {{ importReadyCount }} compte{{ importReadyCount > 1 ? 's' : '' }} →
+              </button>
             </div>
           </div>
-          @if (user.id !== auth.currentUser()?.id) {
-            <button (click)="deleteUser(user.id)" class="btn-icon">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          }
+        }
+      }
+    </div>
+  }
+
+</div>
+
+<!-- ===== MODAL ÉDITION ===== -->
+<app-modal
+  [show]="!!editingUser()"
+  [icon]="editingUser() ? roleAvatar(editingUser()!.role) : ''"
+  [title]="editingUser() ? 'Modifier — ' + editingUser()!.firstName + ' ' + editingUser()!.lastName : ''"
+  [wide]="true"
+  (closed)="editingUser.set(null)">
+  <div modal-body>
+    @if (editingUser()) {
+      <div class="edit-grid">
+        <div class="edit-field">
+          <label>Prénom <span class="form-required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="editDraft.firstName" placeholder="Prénom">
         </div>
-        <div class="user-card__tags">
-          <span class="badge" [ngClass]="roleBadge(user.role)">{{ roleLabel(user.role) }}</span>
-          @if (user.class) { <span class="badge badge-info">{{ user.class }}</span> }
+        <div class="edit-field">
+          <label>Nom <span class="form-required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="editDraft.lastName" placeholder="Nom">
         </div>
+        <div class="edit-field">
+          <label>Email</label>
+          <input type="email" class="form-control" [(ngModel)]="editDraft.email" placeholder="Email">
+        </div>
+        <div class="edit-field">
+          <label>Téléphone</label>
+          <input type="tel" class="form-control" [(ngModel)]="editDraft.phone" placeholder="Téléphone">
+        </div>
+        <div class="edit-field">
+          <label>Rôle</label>
+          <select class="form-control" [(ngModel)]="editDraft.role">
+            <option value="student">🎓 Élève</option>
+            <option value="parent">👨‍👩‍👦 Parent</option>
+            <option value="admin">⚙️ Administrateur</option>
+          </select>
+        </div>
+        <div class="edit-field">
+          <label>Classe</label>
+          <select class="form-control" [(ngModel)]="editDraft.class">
+            <option value="">— Aucune —</option>
+            @for (cls of classService.classes(); track cls) {
+              <option [value]="cls">{{ cls }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="edit-info">
+        <span>Compte créé le {{ formatDate(editingUser()!.createdAt) }}</span>
+        <span class="badge" [ngClass]="editingUser()!.status === 'active' ? 'badge-success' : 'badge-danger'">
+          {{ editingUser()!.status === 'active' ? '✅ Actif' : '🚫 Inactif' }}
+        </span>
       </div>
     }
   </div>
-</div>
+  <div modal-footer>
+    <button (click)="editingUser.set(null)" class="btn btn-secondary">Annuler</button>
+    <button (click)="askSaveEdit()" class="btn btn-primary"
+      [disabled]="!editDraft.firstName?.trim() || !editDraft.lastName?.trim()">
+      Enregistrer les modifications
+    </button>
+  </div>
+</app-modal>
+
+<!-- ===== CONFIRM MODAL ===== -->
+@if (confirmState()) {
+  <app-confirm-modal
+    [show]="true"
+    [title]="confirmState()!.title"
+    [message]="confirmState()!.message"
+    [icon]="confirmState()!.icon"
+    [danger]="confirmState()!.danger"
+    [confirmLabel]="confirmState()!.label"
+    (confirmed)="doConfirm()"
+    (cancelled)="confirmState.set(null)">
+  </app-confirm-modal>
+}

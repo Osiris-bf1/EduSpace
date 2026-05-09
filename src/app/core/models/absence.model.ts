@@ -12,4 +12,7 @@ export interface Absence {
   status: AbsenceStatus;
   reason?: string;
   teacher?: string;
+  justificationComment?: string;
+  justificationFileName?: string;
+  justificationRequested?: boolean;
 }

@@ -1,8 +1,6 @@
 /* ===== PAGE ===== */
 .absences-page { padding: 2rem; animation: fadeIn 0.25s ease; }
 @media (max-width: 768px) { .absences-page { padding: 1rem; } }
-.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; flex-wrap: wrap; }
-
 /* ===== STATS ===== */
 .absences-stats {
   display: grid;
@@ -68,3 +66,79 @@
 .btn-justify:hover { background: #d1fae5; }
 .btn-reject  { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 0.375rem 0.75rem; border-radius: var(--radius-sm); font-size: 0.8125rem; font-weight: 500; transition: all var(--transition); }
 .btn-reject:hover { background: #fee2e2; }
+
+/* ===== CLICKABLE CARD ===== */
+.absence-card--clickable { cursor: pointer; }
+.absence-card--clickable:hover { box-shadow: var(--shadow-md); border-color: var(--primary-light, #a5b4fc); }
+
+.absence-card__hint {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ===== JUSTIFICATION BOX (on card) ===== */
+.justification-box {
+  margin-top: 0.75rem;
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.justification-row { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8125rem; }
+.justification-label { font-weight: 600; color: #1e40af; white-space: nowrap; flex-shrink: 0; }
+.justification-text { color: var(--text); }
+.justification-file { color: #1d4ed8; font-style: italic; }
+.justification-actions { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
+
+/* ===== MODAL INFO (specific to absences) ===== */
+.modal__info {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  background: #f5fbf2;
+  border: 1px solid #c5e0b8;
+  border-radius: var(--radius-sm);
+  padding: 0.625rem 0.875rem;
+  margin-bottom: 1rem;
+  text-transform: capitalize;
+}
+.modal__text { font-size: 0.9rem; color: var(--text); }
+
+/* ===== JUSTIFY FORM (inside modal) ===== */
+.justify-form { display: flex; flex-direction: column; }
+.form-label { font-size: 0.8125rem; font-weight: 600; color: var(--text); margin-bottom: 0.375rem; display: block; }
+.form-required { color: var(--danger); }
+.form-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 100px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.file-upload {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+  background: #fafafa;
+}
+.file-upload:hover { border-color: var(--primary); background: #f5f3ff; }
+.file-upload__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.file-upload__name { font-size: 0.875rem; color: var(--primary); font-weight: 500; }

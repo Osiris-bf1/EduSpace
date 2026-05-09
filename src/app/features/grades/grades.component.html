@@ -1,15 +1,11 @@
 <div class="grades-page">
 
   <!-- Header -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Notes & Résultats</h1>
-      <p class="page-subtitle">Année 2024-2025</p>
-    </div>
-    <select [(ngModel)]="selectedPeriod" class="form-control" style="width:auto">
+  <app-page-header title="Notes & Résultats" subtitle="Année 2024-2025">
+    <select header-actions [(ngModel)]="selectedPeriod" class="form-control" style="width:auto">
       @for (p of periods; track p) { <option [value]="p">{{ p }}</option> }
     </select>
-  </div>
+  </app-page-header>
 
   <!-- ===== ADMIN VIEW ===== -->
   @if (auth.hasRole('admin')) {

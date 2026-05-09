@@ -1,18 +1,14 @@
 <div class="library-page">
 
   <!-- Header -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Bibliothèque</h1>
-      <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">{{ books.length }} ouvrage(s)</p>
-    </div>
+  <app-page-header title="Bibliothèque" [subtitle]="books.length + ' ouvrage(s)'">
     @if (auth.hasRole('admin')) {
-      <button (click)="showAddForm.set(!showAddForm())" class="btn btn-primary">
+      <button header-actions (click)="showAddForm.set(!showAddForm())" class="btn btn-primary">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         Ajouter un livre
       </button>
     }
-  </div>
+  </app-page-header>
 
   <!-- Mes emprunts -->
   @if (!auth.hasRole('admin') && myBorrowedBooks.length > 0) {

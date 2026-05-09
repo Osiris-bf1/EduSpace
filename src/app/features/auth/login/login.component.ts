@@ -18,11 +18,10 @@ export class LoginComponent {
   loading = signal(false);
   showPassword = signal(false);
 
-  // Demo accounts for easy access
   demoAccounts = [
-    { label: 'Élève', email: 'lucas.martin@ecole.fr', password: 'eleve123', color: 'bg-indigo-500', icon: '🎓' },
-    { label: 'Parent', email: 'marie.martin@email.fr', password: 'parent123', color: 'bg-emerald-500', icon: '👨‍👩‍👦' },
-    { label: 'Admin', email: 'admin@ecole.fr', password: 'admin123', color: 'bg-amber-500', icon: '⚙️' },
+    { label: 'Élève',  email: 'lucas.martin@ecole.fr',   password: 'eleve123',  color: 'bg-indigo-500', icon: '🎓' },
+    { label: 'Parent', email: 'parent.martin@ecole.fr',  password: 'parent123', color: 'bg-emerald-500', icon: '👨‍👩‍👦' },
+    { label: 'Admin',  email: 'admin@eduspace.fr',        password: 'Admin123!', color: 'bg-amber-500',   icon: '⚙️' },
   ];
 
   constructor(private auth: AuthService, private router: Router) {}
@@ -35,14 +34,15 @@ export class LoginComponent {
   login() {
     this.error.set('');
     this.loading.set(true);
-    setTimeout(() => {
-      const ok = this.auth.login(this.email, this.password);
+    this.auth.login(this.email, this.password).subscribe(result => {
       this.loading.set(false);
-      if (ok) {
+      if (result === 'ok') {
         this.router.navigate(['/app/dashboard']);
+      } else if (result === 'inactive') {
+        this.error.set('Ce compte est désactivé. Contactez l\'administrateur.');
       } else {
-        this.error.set('Email ou mot de passe incorrect. Utilisez un compte de démonstration.');
+        this.error.set('Email ou mot de passe incorrect.');
       }
-    }, 600);
+    });
   }
 }

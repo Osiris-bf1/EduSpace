@@ -1,18 +1,14 @@
 <div class="absences-page">
 
   <!-- Header -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Absences & Retards</h1>
-      <p style="font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem">Suivi de l'assiduité</p>
-    </div>
+  <app-page-header title="Absences & Retards" subtitle="Suivi de l'assiduité">
     @if (auth.hasRole('admin')) {
-      <button (click)="showAddForm = !showAddForm" class="btn btn-primary">
+      <button header-actions (click)="showAddForm = !showAddForm" class="btn btn-primary">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         Ajouter
       </button>
     }
-  </div>
+  </app-page-header>
 
   <!-- Stats -->
   <div class="absences-stats">
@@ -34,7 +30,7 @@
     </div>
   </div>
 
-  <!-- Formulaire -->
+  <!-- Formulaire ajout absence (admin) -->
   @if (showAddForm && auth.hasRole('admin')) {
     <div class="form-card">
       <h3 class="form-card__title">Nouvelle absence</h3>
@@ -57,19 +53,26 @@
     </div>
   }
 
-  <!-- Liste -->
+  <!-- Liste des absences -->
   <div class="absence-list">
     @for (absence of absences; track absence.id) {
-      <div class="absence-card">
+      <div class="absence-card"
+           [class.absence-card--clickable]="canJustify(absence)"
+           (click)="openConfirmModal(absence)">
+
         <div class="absence-card__icon"
           [class.absence-card__icon--absence]="absence.type === 'absence'"
           [class.absence-card__icon--retard]="absence.type === 'retard'">
           {{ absence.type === 'absence' ? '🚫' : '⏰' }}
         </div>
+
         <div class="absence-card__body">
           <div class="absence-card__top">
             <span class="absence-card__type">{{ typeLabel(absence.type) }}</span>
             <span class="badge" [ngClass]="statusBadge(absence.status)">{{ statusLabel(absence.status) }}</span>
+            @if (absence.justificationRequested) {
+              <span class="badge badge-info">📎 Justification soumise</span>
+            }
           </div>
           <div class="absence-card__date">{{ formatDate(absence.date) }}</div>
           @if (absence.startTime) {
@@ -78,15 +81,48 @@
           @if (absence.reason) {
             <div class="absence-card__reason">"{{ absence.reason }}"</div>
           }
+
+          <!-- Justification soumise par l'élève -->
+          @if (absence.justificationRequested) {
+            <div class="justification-box" (click)="$event.stopPropagation()">
+              @if (absence.justificationComment) {
+                <div class="justification-row">
+                  <span class="justification-label">💬 Commentaire :</span>
+                  <span class="justification-text">{{ absence.justificationComment }}</span>
+                </div>
+              }
+              @if (absence.justificationFileName) {
+                <div class="justification-row">
+                  <span class="justification-label">📎 Document :</span>
+                  <span class="justification-file">{{ absence.justificationFileName }}</span>
+                </div>
+              }
+              @if (auth.hasRole('admin')) {
+                <div class="justification-actions">
+                  <button (click)="validateJustification(absence.id)" class="btn-justify">✅ Valider</button>
+                  <button (click)="rejectJustification(absence.id)" class="btn-reject">❌ Rejeter</button>
+                </div>
+              }
+            </div>
+          }
         </div>
-        @if (auth.hasRole('admin') && absence.status === 'pending') {
-          <div class="absence-card__actions">
+
+        <!-- Boutons directs admin (absence pending sans justification soumise) -->
+        @if (auth.hasRole('admin') && absence.status === 'pending' && !absence.justificationRequested) {
+          <div class="absence-card__actions" (click)="$event.stopPropagation()">
             <button (click)="justify(absence.id, 'Justifiée par l\'administration')" class="btn-justify">
               Justifier
             </button>
-            <button (click)="absenceService.update(absence.id, 'unjustified')" class="btn-reject">
+            <button (click)="refuse(absence.id)" class="btn-reject">
               Refuser
             </button>
+          </div>
+        }
+
+        <!-- Indicateur cliquable pour élève/parent -->
+        @if (canJustify(absence) && !auth.hasRole('admin')) {
+          <div class="absence-card__hint">
+            <span>Cliquer pour justifier</span>
           </div>
         }
       </div>
@@ -100,4 +136,80 @@
       </div>
     }
   </div>
+
+  <!-- ===== MODAL 1 : Confirmation ===== -->
+  <app-modal
+    [show]="showConfirmModal && !!selectedAbsence"
+    [icon]="selectedAbsence?.type === 'absence' ? '🚫' : '⏰'"
+    title="Justifier l'absence"
+    (closed)="closeModals()">
+    <div modal-body>
+      @if (selectedAbsence) {
+        <p class="modal__info">
+          <strong>{{ typeLabel(selectedAbsence.type) }}</strong> du
+          <strong>{{ formatDate(selectedAbsence.date) }}</strong>
+          @if (selectedAbsence.subject) {
+            · <em>{{ selectedAbsence.subject }}</em>
+          }
+        </p>
+        <p class="modal__text">Souhaitez-vous soumettre une justification pour cette absence ?</p>
+      }
+    </div>
+    <div modal-footer>
+      <button (click)="closeModals()" class="btn btn-secondary">Annuler</button>
+      <button (click)="openJustifyForm()" class="btn btn-primary">Justifier l'absence</button>
+    </div>
+  </app-modal>
+
+  <!-- ===== MODAL 2 : Formulaire de justification ===== -->
+  <app-modal
+    [show]="showJustifyForm && !!selectedAbsence"
+    icon="📎"
+    title="Soumettre une justification"
+    [wide]="true"
+    (closed)="closeModals()">
+    <div modal-body>
+      @if (selectedAbsence) {
+        <p class="modal__info">
+          <strong>{{ typeLabel(selectedAbsence.type) }}</strong> du
+          <strong>{{ formatDate(selectedAbsence.date) }}</strong>
+        </p>
+        <div class="justify-form">
+          <label class="form-label">
+            Commentaire <span class="form-required">*</span>
+          </label>
+          <textarea
+            [(ngModel)]="justificationComment"
+            class="form-control form-textarea"
+            placeholder="Expliquez le motif de l'absence (maladie, rendez-vous médical, etc.)"
+            rows="4">
+          </textarea>
+          <label class="form-label" style="margin-top:1rem">
+            Document justificatif <span style="font-weight:400;color:var(--text-muted)">(optionnel)</span>
+          </label>
+          <div class="file-upload" (click)="fileInput.click()">
+            @if (justificationFileName) {
+              <span class="file-upload__name">📎 {{ justificationFileName }}</span>
+            } @else {
+              <span class="file-upload__placeholder">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                Cliquer pour téléverser (PDF, image)
+              </span>
+            }
+            <input #fileInput type="file" (change)="onFileSelected($event)" accept=".pdf,.jpg,.jpeg,.png" style="display:none" />
+          </div>
+        </div>
+      }
+    </div>
+    <div modal-footer>
+      <button (click)="closeModals()" class="btn btn-secondary">Annuler</button>
+      <button
+        (click)="submitJustification()"
+        class="btn btn-primary"
+        [disabled]="!justificationComment.trim()">
+        {{ auth.hasRole('admin') ? 'Valider l\'absence' : 'Envoyer la justification' }}
+      </button>
+    </div>
+  </app-modal>
+
 </div>

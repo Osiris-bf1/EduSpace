@@ -1,23 +1,28 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { MessageService } from '../../core/services/message.service';
 import { Message } from '../../core/models/message.model';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-messages',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PageHeaderComponent],
   templateUrl: './messages.component.html',
   styleUrl: './messages.component.css',
 })
-export class MessagesComponent {
+export class MessagesComponent implements OnInit {
   selectedMessage = signal<Message | null>(null);
   showCompose = signal(false);
   newMessage = { subject: '', content: '', type: 'announcement' };
 
   constructor(public auth: AuthService, public messageService: MessageService) {}
+
+  ngOnInit() {
+    this.messageService.load().subscribe();
+  }
 
   get messages(): Message[] {
     const user = this.auth.currentUser();
@@ -32,22 +37,23 @@ export class MessagesComponent {
 
   select(msg: Message) {
     this.selectedMessage.set(msg);
-    this.messageService.markAsRead(msg.id);
+    this.messageService.markAsRead(msg.id).subscribe();
   }
 
   send() {
     const user = this.auth.currentUser();
     if (!user || !this.newMessage.subject || !this.newMessage.content) return;
     this.messageService.send({
-      senderId: user.id,
+      senderId:   user.id,
       senderName: `${user.firstName} ${user.lastName}`,
       senderRole: user.role,
-      subject: this.newMessage.subject,
-      content: this.newMessage.content,
-      type: this.newMessage.type as any,
+      subject:    this.newMessage.subject,
+      content:    this.newMessage.content,
+      type:       this.newMessage.type as Message['type'],
+    }).subscribe(() => {
+      this.newMessage = { subject: '', content: '', type: 'announcement' };
+      this.showCompose.set(false);
     });
-    this.newMessage = { subject: '', content: '', type: 'announcement' };
-    this.showCompose.set(false);
   }
 
   typeBadge(type: string): string {
@@ -69,6 +75,9 @@ export class MessagesComponent {
   }
 
   formatFullDate(d: Date | string): string {
-    return new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return new Date(d).toLocaleDateString('fr-FR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
   }
 }

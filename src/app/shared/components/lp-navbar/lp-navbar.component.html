@@ -1,0 +1,58 @@
+<header class="lp-nav" [class.lp-nav--scrolled]="navScrolled">
+  <div class="lp-nav__inner">
+
+    <!-- Logo -->
+    <div class="lp-nav__logo">
+      @if (content.schoolLogoUrl) {
+        <img [src]="content.schoolLogoUrl" class="lp-nav__logo-img" alt="Logo">
+      } @else {
+        <span class="lp-nav__logo-icon">🏫</span>
+      }
+      <div>
+        <span class="lp-nav__logo-name">{{ content.schoolName }}</span>
+        <span class="lp-nav__logo-sub">{{ content.schoolTagline }}</span>
+      </div>
+    </div>
+
+    <!-- Desktop tabs -->
+    <nav class="lp-nav__tabs">
+      @for (tab of tabs; track tab.key) {
+        <button class="lp-tab-btn"
+          [class.lp-tab-btn--active]="activeTab === tab.key"
+          (click)="tabChange.emit(tab.key)">
+          {{ tab.icon }} {{ tab.label }}
+        </button>
+      }
+    </nav>
+
+    <!-- Se connecter -->
+    <a routerLink="/login" class="lp-espace-btn">
+      Se connecter
+      <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+      </svg>
+    </a>
+
+    <!-- Mobile burger -->
+    <button class="lp-burger" (click)="menuToggle.emit()" aria-label="Menu">
+      <span [class.open]="menuOpen"></span>
+      <span [class.open]="menuOpen"></span>
+      <span [class.open]="menuOpen"></span>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  @if (menuOpen) {
+    <div class="lp-mobile-menu">
+      @for (tab of tabs; track tab.key) {
+        <button class="lp-tab-btn"
+          [class.lp-tab-btn--active]="activeTab === tab.key"
+          (click)="tabChange.emit(tab.key)">
+          {{ tab.icon }} {{ tab.label }}
+        </button>
+      }
+      <hr class="lp-mobile-sep">
+      <a routerLink="/login" class="lp-mobile-login">🔐 Se connecter à mon espace</a>
+    </div>
+  }
+</header>

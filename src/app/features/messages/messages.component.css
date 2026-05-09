@@ -1,7 +1,6 @@
 /* ===== PAGE ===== */
 .messages-page { padding: 2rem; animation: fadeIn 0.25s ease; }
 @media (max-width: 768px) { .messages-page { padding: 1rem; } }
-.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; flex-wrap: wrap; }
 
 /* ===== COMPOSE FORM ===== */
 .form-card { background: white; border-radius: var(--radius); border: 2px solid #c7d2fe; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }

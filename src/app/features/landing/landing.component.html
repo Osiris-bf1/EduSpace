@@ -1,66 +1,14 @@
 <div class="landing">
 
   <!-- ===== NAVBAR ===== -->
-  <header class="lp-nav" [class.lp-nav--scrolled]="navScrolled()">
-    <div class="lp-nav__inner">
-
-      <!-- Logo -->
-      <div class="lp-nav__logo">
-        @if (content().schoolLogoUrl) {
-          <img [src]="content().schoolLogoUrl" class="lp-nav__logo-img" alt="Logo">
-        } @else {
-          <span class="lp-nav__logo-icon">🏫</span>
-        }
-        <div>
-          <span class="lp-nav__logo-name">{{ content().schoolName }}</span>
-          <span class="lp-nav__logo-sub">{{ content().schoolTagline }}</span>
-        </div>
-      </div>
-
-      <!-- Desktop tabs -->
-      <nav class="lp-nav__tabs">
-        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'accueil'" (click)="setTab('accueil')">
-          🏠 Accueil
-        </button>
-        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'actualites'" (click)="setTab('actualites')">
-          📰 Actualités
-        </button>
-        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'services'" (click)="setTab('services')">
-          ⚡ Services
-        </button>
-        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'contact'" (click)="setTab('contact')">
-          📞 Contact
-        </button>
-      </nav>
-
-      <!-- Se connecter -->
-      <a routerLink="/login" class="lp-espace-btn">
-        Se connecter
-        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-        </svg>
-      </a>
-
-      <!-- Mobile burger -->
-      <button class="lp-burger" (click)="toggleMenu()" aria-label="Menu">
-        <span [class.open]="menuOpen()"></span>
-        <span [class.open]="menuOpen()"></span>
-        <span [class.open]="menuOpen()"></span>
-      </button>
-    </div>
-
-    <!-- Mobile menu -->
-    @if (menuOpen()) {
-      <div class="lp-mobile-menu">
-        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'accueil'" (click)="setTab('accueil')">🏠 Accueil</button>
-        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'actualites'" (click)="setTab('actualites')">📰 Actualités</button>
-        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'services'" (click)="setTab('services')">⚡ Services</button>
-        <button class="lp-tab-btn" [class.lp-tab-btn--active]="activeTab() === 'contact'" (click)="setTab('contact')">📞 Contact</button>
-        <hr class="lp-mobile-sep">
-        <a routerLink="/login" class="lp-mobile-login">🔐 Se connecter à mon espace</a>
-      </div>
-    }
-  </header>
+  <app-lp-navbar
+    [content]="content()"
+    [activeTab]="activeTab()"
+    [navScrolled]="navScrolled()"
+    [menuOpen]="menuOpen()"
+    (tabChange)="setTab($event)"
+    (menuToggle)="toggleMenu()">
+  </app-lp-navbar>
 
   <!-- ===== CONTENU PRINCIPAL ===== -->
   <main class="lp-content">
@@ -70,7 +18,6 @@
       <div class="lp-tab-panel">
 
         @if (content().heroVisible) {
-          <!-- Hero : image en fond si définie, sinon dégradé -->
           <section
             class="lp-hero"
             [class.lp-hero--has-image]="!!content().heroImageUrl"
@@ -98,19 +45,7 @@
             </div>
             <div class="lp-news-grid">
               @for (item of visibleNews().slice(0, 2); track item.id) {
-                <div class="lp-news-card">
-                  @if (item.imageUrl) {
-                    <img [src]="item.imageUrl" class="lp-news-card__img" alt="{{ item.title }}">
-                  }
-                  <div class="lp-news-card__body">
-                    <div class="lp-news-card__cat">{{ item.category }}</div>
-                    <h3 class="lp-news-card__title">{{ item.title }}</h3>
-                    <p class="lp-news-card__excerpt">{{ item.excerpt }}</p>
-                    <div class="lp-news-card__footer">
-                      <span class="lp-news-card__date">{{ formatDate(item.date) }}</span>
-                    </div>
-                  </div>
-                </div>
+                <app-lp-news-card [item]="item" variant="card"></app-lp-news-card>
               }
             </div>
           </section>
@@ -136,17 +71,7 @@
           } @else {
             <div class="lp-news-list">
               @for (item of visibleNews(); track item.id) {
-                <article class="lp-news-article">
-                  @if (item.imageUrl) {
-                    <img [src]="item.imageUrl" class="lp-news-article__img" alt="{{ item.title }}">
-                  }
-                  <div class="lp-news-article__header">
-                    <span class="lp-badge">{{ item.category }}</span>
-                    <span class="lp-news-article__date">{{ formatDate(item.date) }}</span>
-                  </div>
-                  <h3 class="lp-news-article__title">{{ item.title }}</h3>
-                  <p class="lp-news-article__content">{{ item.content }}</p>
-                </article>
+                <app-lp-news-card [item]="item" variant="article"></app-lp-news-card>
               }
             </div>
           }
@@ -233,28 +158,82 @@
               </div>
 
               <div class="lp-contact-form-wrap">
-                <form class="lp-contact-form" (submit)="$event.preventDefault()">
-                  <h3 class="lp-contact-form__title">Envoyer un message</h3>
-                  <div class="lp-form-row">
-                    <div class="lp-form-group">
-                      <label>Nom</label>
-                      <input type="text" placeholder="Votre nom">
+
+                @if (contactSent()) {
+                  <!-- État succès -->
+                  <div class="lp-contact-success">
+                    <div class="lp-contact-success__icon">✅</div>
+                    <h3 class="lp-contact-success__title">Message envoyé !</h3>
+                    <p class="lp-contact-success__text">
+                      Merci pour votre message. Nous vous répondrons dans les plus brefs délais.
+                    </p>
+                    <button class="lp-btn-outline" (click)="resetContact()">
+                      Envoyer un autre message
+                    </button>
+                  </div>
+                } @else {
+                  <!-- Formulaire -->
+                  <form class="lp-contact-form" (submit)="$event.preventDefault(); sendContactMessage()">
+                    <h3 class="lp-contact-form__title">Envoyer un message</h3>
+
+                    <div class="lp-form-row">
+                      <div class="lp-form-group">
+                        <label>Nom <span class="lp-required">*</span></label>
+                        <input
+                          type="text"
+                          placeholder="Votre nom"
+                          [value]="contactForm().name"
+                          (input)="updateContact('name', $any($event.target).value)"
+                          [class.lp-input--error]="contactForm().name === '' && contactSending()">
+                      </div>
+                      <div class="lp-form-group">
+                        <label>Email <span class="lp-required">*</span></label>
+                        <input
+                          type="email"
+                          placeholder="votre@email.fr"
+                          [value]="contactForm().email"
+                          (input)="updateContact('email', $any($event.target).value)">
+                      </div>
                     </div>
+
                     <div class="lp-form-group">
-                      <label>Email</label>
-                      <input type="email" placeholder="votre@email.fr">
+                      <label>Sujet</label>
+                      <input
+                        type="text"
+                        placeholder="Objet de votre message"
+                        [value]="contactForm().subject"
+                        (input)="updateContact('subject', $any($event.target).value)">
                     </div>
-                  </div>
-                  <div class="lp-form-group">
-                    <label>Sujet</label>
-                    <input type="text" placeholder="Objet de votre message">
-                  </div>
-                  <div class="lp-form-group">
-                    <label>Message</label>
-                    <textarea rows="5" placeholder="Votre message…"></textarea>
-                  </div>
-                  <button type="submit" class="lp-btn-primary">Envoyer le message</button>
-                </form>
+
+                    <div class="lp-form-group">
+                      <label>Message <span class="lp-required">*</span></label>
+                      <textarea
+                        rows="5"
+                        placeholder="Votre message…"
+                        [value]="contactForm().message"
+                        (input)="updateContact('message', $any($event.target).value)">
+                      </textarea>
+                    </div>
+
+                    @if (contactError()) {
+                      <div class="lp-contact-error">
+                        ⚠️ {{ contactError() }}
+                      </div>
+                    }
+
+                    <button
+                      type="submit"
+                      class="lp-btn-primary"
+                      [disabled]="!contactValid || contactSending()">
+                      @if (contactSending()) {
+                        <span class="lp-spinner"></span> Envoi en cours…
+                      } @else {
+                        Envoyer le message
+                      }
+                    </button>
+                  </form>
+                }
+
               </div>
             </div>
           </section>
@@ -265,24 +244,9 @@
   </main>
 
   <!-- ===== FOOTER ===== -->
-  <footer class="lp-footer">
-    <div class="lp-footer__inner">
-      <div class="lp-footer__logo">
-        @if (content().schoolLogoUrl) {
-          <img [src]="content().schoolLogoUrl" class="lp-footer__logo-img" alt="Logo">
-        } @else {
-          <span>🏫</span>
-        }
-        <span>{{ content().schoolName }}</span>
-      </div>
-      <div class="lp-footer__links">
-        <button class="lp-footer__link" (click)="setTab('accueil')">Accueil</button>
-        <button class="lp-footer__link" (click)="setTab('actualites')">Actualités</button>
-        <button class="lp-footer__link" (click)="setTab('services')">Services</button>
-        <button class="lp-footer__link" (click)="setTab('contact')">Contact</button>
-      </div>
-      <div class="lp-footer__copy">© 2026 {{ content().schoolName }}. Tous droits réservés.</div>
-    </div>
-  </footer>
+  <app-lp-footer
+    [content]="content()"
+    (tabChange)="setTab($event)">
+  </app-lp-footer>
 
 </div>
