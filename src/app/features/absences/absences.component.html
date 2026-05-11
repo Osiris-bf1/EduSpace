@@ -3,7 +3,7 @@
   <!-- Header -->
   <app-page-header title="Absences & Retards" subtitle="Suivi de l'assiduité">
     @if (auth.hasRole('admin')) {
-      <button header-actions (click)="showAddForm = !showAddForm" class="btn btn-primary">
+      <button header-actions (click)="showAddModal = true" class="btn btn-primary">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         Ajouter
       </button>
@@ -30,28 +30,6 @@
     </div>
   </div>
 
-  <!-- Formulaire ajout absence (admin) -->
-  @if (showAddForm && auth.hasRole('admin')) {
-    <div class="form-card">
-      <h3 class="form-card__title">Nouvelle absence</h3>
-      <div class="form-grid">
-        <input type="date" [(ngModel)]="newAbsence.date" class="form-control" />
-        <select [(ngModel)]="newAbsence.type" class="form-control">
-          <option value="">Type *</option>
-          <option value="absence">Absence</option>
-          <option value="retard">Retard</option>
-        </select>
-        <input type="time" [(ngModel)]="newAbsence.startTime" class="form-control" placeholder="Début" />
-        <input type="time" [(ngModel)]="newAbsence.endTime" class="form-control" placeholder="Fin" />
-        <input type="text" [(ngModel)]="newAbsence.subject" class="form-control" placeholder="Matière" />
-        <input type="text" [(ngModel)]="newAbsence.reason" class="form-control" placeholder="Motif" />
-      </div>
-      <div class="form-footer">
-        <button (click)="showAddForm = false" class="btn btn-secondary btn-sm">Annuler</button>
-        <button (click)="addAbsence()" class="btn btn-primary btn-sm">Enregistrer</button>
-      </div>
-    </div>
-  }
 
   <!-- Liste des absences -->
   <div class="absence-list">
@@ -69,6 +47,9 @@
         <div class="absence-card__body">
           <div class="absence-card__top">
             <span class="absence-card__type">{{ typeLabel(absence.type) }}</span>
+            @if (auth.hasRole('admin') && getStudentName(absence.studentId)) {
+              <span class="absence-card__student">{{ getStudentName(absence.studentId) }}</span>
+            }
             <span class="badge" [ngClass]="statusBadge(absence.status)">{{ statusLabel(absence.status) }}</span>
             @if (absence.justificationRequested) {
               <span class="badge badge-info">📎 Justification soumise</span>
@@ -82,28 +63,12 @@
             <div class="absence-card__reason">"{{ absence.reason }}"</div>
           }
 
-          <!-- Justification soumise par l'élève -->
+          <!-- Bouton d'accès à la justification -->
           @if (absence.justificationRequested) {
-            <div class="justification-box" (click)="$event.stopPropagation()">
-              @if (absence.justificationComment) {
-                <div class="justification-row">
-                  <span class="justification-label">💬 Commentaire :</span>
-                  <span class="justification-text">{{ absence.justificationComment }}</span>
-                </div>
-              }
-              @if (absence.justificationFileName) {
-                <div class="justification-row">
-                  <span class="justification-label">📎 Document :</span>
-                  <span class="justification-file">{{ absence.justificationFileName }}</span>
-                </div>
-              }
-              @if (auth.hasRole('admin')) {
-                <div class="justification-actions">
-                  <button (click)="validateJustification(absence.id)" class="btn-justify">✅ Valider</button>
-                  <button (click)="rejectJustification(absence.id)" class="btn-reject">❌ Rejeter</button>
-                </div>
-              }
-            </div>
+            <button class="btn-view-justif" (click)="$event.stopPropagation(); openJustificationModal(absence)">
+              <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              Voir la justification
+            </button>
           }
         </div>
 
@@ -136,6 +101,128 @@
       </div>
     }
   </div>
+
+  <!-- ===== MODAL : Ajouter une absence (admin) ===== -->
+  <app-modal
+    [show]="showAddModal"
+    icon="🚫"
+    title="Nouvelle absence"
+    [wide]="true"
+    (closed)="closeAddModal()">
+    <div modal-body>
+      <div class="add-form">
+        <div class="form-field form-field--full">
+          <label class="form-label">Élève <span class="form-required">*</span></label>
+          <select [(ngModel)]="selectedStudentId" class="form-control">
+            <option value="">-- Sélectionner un élève --</option>
+            @for (student of students; track student.id) {
+              <option [value]="student.id">
+                {{ student.firstName }} {{ student.lastName }}{{ student.class ? ' (' + student.class + ')' : '' }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="add-form__grid">
+          <div class="form-field">
+            <label class="form-label">Date <span class="form-required">*</span></label>
+            <input type="date" [(ngModel)]="newAbsence.date" class="form-control" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Type <span class="form-required">*</span></label>
+            <select [(ngModel)]="newAbsence.type" class="form-control">
+              <option value="">Sélectionner</option>
+              <option value="absence">Absence</option>
+              <option value="retard">Retard</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Heure début</label>
+            <input type="time" [(ngModel)]="newAbsence.startTime" class="form-control" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Heure fin</label>
+            <input type="time" [(ngModel)]="newAbsence.endTime" class="form-control" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Matière</label>
+            <input type="text" [(ngModel)]="newAbsence.subject" class="form-control" placeholder="Matière concernée" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Motif</label>
+            <input type="text" [(ngModel)]="newAbsence.reason" class="form-control" placeholder="Motif de l'absence" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div modal-footer>
+      <button (click)="closeAddModal()" class="btn btn-secondary">Annuler</button>
+      <button
+        (click)="addAbsence()"
+        class="btn btn-primary"
+        [disabled]="!newAbsence.date || !newAbsence.type || !selectedStudentId">
+        Enregistrer
+      </button>
+    </div>
+  </app-modal>
+
+  <!-- ===== MODAL : Révision justification ===== -->
+  <app-modal
+    [show]="showJustificationModal && !!justificationAbsence"
+    icon="📎"
+    title="Justification soumise"
+    [wide]="true"
+    (closed)="closeJustificationModal()">
+    <div modal-body>
+      @if (justificationAbsence) {
+        <p class="modal__info">
+          <strong>{{ typeLabel(justificationAbsence.type) }}</strong> du
+          <strong>{{ formatDate(justificationAbsence.date) }}</strong>
+          @if (justificationAbsence.subject) {
+            · <em>{{ justificationAbsence.subject }}</em>
+          }
+        </p>
+
+        @if (justificationAbsence.justificationComment) {
+          <div class="review-section">
+            <div class="review-label">💬 Commentaire de l'élève</div>
+            <p class="review-text">{{ justificationAbsence.justificationComment }}</p>
+          </div>
+        }
+
+        @if (justificationAbsence.justificationFileName) {
+          <div class="review-section">
+            <div class="review-label">📎 Document justificatif</div>
+            <button (click)="downloadJustificationFile(justificationAbsence)" class="download-btn">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              {{ justificationAbsence.justificationFileName }}
+            </button>
+          </div>
+        }
+
+        @if (auth.hasRole('admin') && justificationAbsence.status !== 'justified') {
+          <div class="review-section">
+            <label class="review-label">
+              Commentaire de décision
+              <span class="review-optional">(optionnel)</span>
+            </label>
+            <textarea
+              [(ngModel)]="adminReviewComment"
+              class="form-control form-textarea"
+              rows="3"
+              placeholder="Préciser la raison de la validation ou du rejet...">
+            </textarea>
+          </div>
+        }
+      }
+    </div>
+    <div modal-footer>
+      <button (click)="closeJustificationModal()" class="btn btn-secondary">Fermer</button>
+      @if (auth.hasRole('admin') && justificationAbsence && justificationAbsence.status !== 'justified') {
+        <button (click)="rejectJustification(justificationAbsence.id)" class="btn-reject">❌ Rejeter</button>
+        <button (click)="validateJustification(justificationAbsence.id)" class="btn-justify">✅ Valider</button>
+      }
+    </div>
+  </app-modal>
 
   <!-- ===== MODAL 1 : Confirmation ===== -->
   <app-modal

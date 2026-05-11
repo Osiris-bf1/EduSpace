@@ -16,6 +16,10 @@
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
         Saisie des notes
       </button>
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'matieres'" (click)="activeTab.set('matieres')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        Matières
+      </button>
       <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'config'" (click)="activeTab.set('config')">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
         Configuration des pondérations
@@ -34,9 +38,17 @@
             }
           </select>
         </div>
-        <div class="entry-toolbar__avg">
-          Moyenne générale :
-          <strong [style.color]="gradeColorHex(adminOverallAverage)">{{ adminOverallAverage }}/20</strong>
+        <div class="entry-toolbar__right">
+          <div class="entry-toolbar__avg">
+            Moyenne générale :
+            <strong [style.color]="gradeColorHex(adminOverallAverage)">{{ adminOverallAverage }}/20</strong>
+          </div>
+          <button class="btn btn-bulletin" (click)="openBulletinModal()"
+            [disabled]="!selectedStudentId || adminEntries.length === 0"
+            title="Générer le bulletin PDF pour cet élève">
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Bulletin PDF
+          </button>
         </div>
       </div>
 
@@ -93,6 +105,209 @@
           </tbody>
         </table>
       </div>
+    }
+
+    <!-- === Tab : Matières === -->
+    @if (activeTab() === 'matieres') {
+      <div class="matieres-toolbar">
+        <span class="matieres-count">{{ subjects.length }} matière(s)</span>
+        <button (click)="showCreateModal = true" class="btn btn-primary btn-sm">
+          <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Nouvelle matière
+        </button>
+      </div>
+
+      @if (subjects.length > 0) {
+        <div class="table-wrap">
+          <table class="subjects-table">
+            <thead>
+              <tr>
+                <th>Matière</th>
+                <th class="th-center">Coefficient</th>
+                <th>Professeur</th>
+                <th>Classes</th>
+                <th class="th-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (subject of subjects; track subject.id) {
+                <tr>
+                  <td class="td-subj-name">{{ subject.name }}</td>
+                  <td class="td-center">
+                    <span class="coef-chip">× {{ subject.coefficient }}</span>
+                  </td>
+                  <td>
+                    @if (subject.teacherName || subject.teacherId) {
+                      <span class="teacher-chip">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        {{ subject.teacherName ?? getTeacherName(subject.teacherId) }}
+                      </span>
+                    } @else {
+                      <span class="td-empty">Non assigné</span>
+                    }
+                  </td>
+                  <td>
+                    @if (subject.classNames.length > 0) {
+                      <div class="classes-chips">
+                        @for (cls of subject.classNames; track cls) {
+                          <span class="class-chip">{{ cls }}</span>
+                        }
+                      </div>
+                    } @else {
+                      <span class="td-empty">Aucune classe</span>
+                    }
+                  </td>
+                  <td class="td-actions">
+                    <button (click)="openCoefModal(subject)" class="btn-action" title="Modifier le coefficient">
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
+                    </button>
+                    <button (click)="openTeacherModal(subject)" class="btn-action" title="Assigner un professeur">
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    </button>
+                    <button (click)="openClassesModal(subject)" class="btn-action" title="Assigner des classes">
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 00-1-1h-2a1 1 0 00-1 1v5m4 0H9"/></svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state card">
+          <span class="icon">📚</span>
+          <h3>Aucune matière configurée</h3>
+          <p>Commencez par créer votre première matière.</p>
+          <button (click)="showCreateModal = true" class="btn btn-primary" style="margin-top:1rem">
+            Créer une matière
+          </button>
+        </div>
+      }
+
+      <!-- Modal : Créer une matière -->
+      <app-modal [show]="showCreateModal" icon="📚" title="Nouvelle matière" [wide]="true" (closed)="closeCreateModal()">
+        <div modal-body>
+          <div class="modal-form__grid">
+            <div class="mf-field mf-field--full">
+              <label class="mf-label">Nom <span class="mf-req">*</span></label>
+              <input type="text" [(ngModel)]="newName" class="form-control" placeholder="Ex : Mathématiques" />
+            </div>
+            <div class="mf-field">
+              <label class="mf-label">Coefficient</label>
+              <input type="number" [(ngModel)]="newCoefficient" class="form-control" min="0.5" max="10" step="0.5" />
+            </div>
+            <div class="mf-field">
+              <label class="mf-label">Professeur <span class="mf-opt">(optionnel)</span></label>
+              <select [(ngModel)]="newTeacherId" class="form-control">
+                <option value="">— Sélectionner —</option>
+                @for (t of teachers; track t.id) {
+                  <option [value]="t.id">{{ t.firstName }} {{ t.lastName }}</option>
+                }
+              </select>
+            </div>
+            <div class="mf-field mf-field--full">
+              <label class="mf-label">Classes <span class="mf-opt">(optionnel)</span></label>
+              <select class="form-control" (change)="addNewClass($event)">
+                <option value="">— Sélectionner une classe —</option>
+                @for (cls of availableClasses; track cls) {
+                  @if (!newClassNames.includes(cls)) {
+                    <option [value]="cls">{{ cls }}</option>
+                  }
+                }
+              </select>
+              @if (newClassNames.length > 0) {
+                <div class="chips-row">
+                  @for (cls of newClassNames; track cls) {
+                    <span class="class-chip class-chip--removable">
+                      {{ cls }}
+                      <button type="button" (click)="removeNewClass(cls)" class="chip-remove">✕</button>
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+        <div modal-footer>
+          <button (click)="closeCreateModal()" class="btn btn-secondary">Annuler</button>
+          <button (click)="createSubject()" class="btn btn-primary" [disabled]="!newName.trim()">Créer</button>
+        </div>
+      </app-modal>
+
+      <!-- Modal : Modifier le coefficient -->
+      <app-modal [show]="showCoefModal && !!coefSubject" icon="×" [title]="'Coefficient — ' + (coefSubject?.name ?? '')" (closed)="closeCoefModal()">
+        <div modal-body>
+          @if (coefSubject) {
+            <p class="modal__info">Modifier le coefficient de <strong>{{ coefSubject.name }}</strong>.</p>
+            <div class="mf-field" style="max-width:160px">
+              <label class="mf-label">Coefficient</label>
+              <input type="number" [(ngModel)]="editCoefficient" class="form-control" min="0.5" max="10" step="0.5" />
+            </div>
+          }
+        </div>
+        <div modal-footer>
+          <button (click)="closeCoefModal()" class="btn btn-secondary">Annuler</button>
+          <button (click)="saveCoefficient()" class="btn btn-primary" [disabled]="editCoefficient <= 0">Enregistrer</button>
+        </div>
+      </app-modal>
+
+      <!-- Modal : Assigner un professeur -->
+      <app-modal [show]="showTeacherModal && !!teacherSubject" icon="👤" [title]="'Professeur — ' + (teacherSubject?.name ?? '')" (closed)="closeTeacherModal()">
+        <div modal-body>
+          @if (teacherSubject) {
+            <p class="modal__info">Sélectionner le professeur responsable de <strong>{{ teacherSubject.name }}</strong>.</p>
+            <div class="mf-field">
+              <label class="mf-label">Professeur <span class="mf-req">*</span></label>
+              <select [(ngModel)]="editTeacherId" class="form-control">
+                <option value="">— Sélectionner —</option>
+                @for (t of teachers; track t.id) {
+                  <option [value]="t.id">{{ t.firstName }} {{ t.lastName }}</option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+        <div modal-footer>
+          <button (click)="closeTeacherModal()" class="btn btn-secondary">Annuler</button>
+          <button (click)="saveTeacher()" class="btn btn-primary" [disabled]="!editTeacherId">Assigner</button>
+        </div>
+      </app-modal>
+
+      <!-- Modal : Assigner des classes -->
+      <app-modal [show]="showClassesModal && !!classesSubject" icon="🏫" [title]="'Classes — ' + (classesSubject?.name ?? '')" [wide]="true" (closed)="closeClassesModal()">
+        <div modal-body>
+          @if (classesSubject) {
+            <p class="modal__info">Gérer les classes assignées à <strong>{{ classesSubject.name }}</strong>.</p>
+            <div class="mf-field">
+              <label class="mf-label">Ajouter une classe</label>
+              <select class="form-control" (change)="addEditClass($event)">
+                <option value="">— Sélectionner une classe —</option>
+                @for (cls of availableClasses; track cls) {
+                  @if (!editClassNames.includes(cls)) {
+                    <option [value]="cls">{{ cls }}</option>
+                  }
+                }
+              </select>
+            </div>
+            @if (editClassNames.length > 0) {
+              <div class="chips-row" style="margin-top:0.75rem">
+                @for (cls of editClassNames; track cls) {
+                  <span class="class-chip class-chip--removable">
+                    {{ cls }}
+                    <button type="button" (click)="removeEditClass(cls)" class="chip-remove">✕</button>
+                  </span>
+                }
+              </div>
+            } @else {
+              <p class="td-empty" style="margin-top:0.75rem">Aucune classe assignée.</p>
+            }
+          }
+        </div>
+        <div modal-footer>
+          <button (click)="closeClassesModal()" class="btn btn-secondary">Annuler</button>
+          <button (click)="saveClasses()" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </app-modal>
     }
 
     <!-- === Tab : Configuration === -->
@@ -197,10 +412,131 @@
         </div>
       </div>
     }
+
+    <!-- ===== Modal : Générer le bulletin ===== -->
+    <app-modal [show]="showBulletinModal" icon="📝" title="Générer le bulletin PDF" (closed)="closeBulletinModal()">
+      <div modal-body>
+
+        <!-- Récapitulatif -->
+        <div class="bulletin-recap">
+          <div class="bulletin-recap__row">
+            <span class="bulletin-recap__label">Élève</span>
+            <span class="bulletin-recap__val">{{ selectedStudentName }}</span>
+          </div>
+          <div class="bulletin-recap__row">
+            <span class="bulletin-recap__label">Période</span>
+            <span class="bulletin-recap__val">{{ selectedPeriod }}</span>
+          </div>
+          <div class="bulletin-recap__row">
+            <span class="bulletin-recap__label">Moyenne</span>
+            <span class="bulletin-recap__val" [style.color]="gradeColorHex(adminOverallAverage)">
+              <strong>{{ adminOverallAverage }}/20</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Année scolaire + Rang -->
+        <div class="modal-form__grid" style="margin-top:1.25rem">
+          <div class="mf-field">
+            <label class="mf-label">Année scolaire</label>
+            <select [(ngModel)]="bulletinSchoolYear" class="form-control">
+              @for (y of availableSchoolYears; track y) { <option [value]="y">{{ y }}</option> }
+            </select>
+          </div>
+          <div class="mf-field">
+            <label class="mf-label">Rang dans la classe</label>
+            <input type="number" [(ngModel)]="bulletinRank" class="form-control" min="0" placeholder="ex : 3" />
+          </div>
+          <div class="mf-field mf-field--full">
+            <label class="mf-label">Effectif total de la classe</label>
+            <input type="number" [(ngModel)]="bulletinTotalStudents" class="form-control" min="1" />
+          </div>
+        </div>
+
+        <!-- Avertissement -->
+        <div class="bulletin-warning">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          Le bulletin PDF de <strong>{{ selectedStudentName }}</strong> pour le <strong>{{ selectedPeriod }}</strong> va être généré et téléchargé. Assurez-vous que toutes les notes ont bien été saisies avant de continuer.
+        </div>
+
+        @if (bulletinError) {
+          <div class="alert-error" style="margin-top:0.75rem;margin-bottom:0">{{ bulletinError }}</div>
+        }
+      </div>
+      <div modal-footer>
+        <button (click)="closeBulletinModal()" class="btn btn-secondary">Annuler</button>
+        <button (click)="generateBulletin()" class="btn btn-primary" [disabled]="bulletinDownloading()">
+          @if (bulletinDownloading()) {
+            <svg class="spin-icon" width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Génération en cours…
+          } @else {
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Générer le PDF
+          }
+        </button>
+      </div>
+    </app-modal>
+  }
+
+  <!-- ===== TEACHER VIEW ===== -->
+  @if (auth.hasRole('teacher')) {
+
+    <div class="entry-toolbar">
+      <div class="entry-toolbar__left">
+        <label class="form-label" style="margin:0;white-space:nowrap">Élève :</label>
+        <select [(ngModel)]="selectedStudentId" class="form-control" style="width:auto">
+          @for (s of availableStudents; track s.id) {
+            <option [value]="s.id">{{ s.firstName }} {{ s.lastName }}{{ s.class ? ' — ' + s.class : '' }}</option>
+          }
+        </select>
+      </div>
+      <div class="entry-toolbar__avg">
+        Moyenne générale :
+        <strong [style.color]="gradeColorHex(teacherOverallAverage)">{{ teacherOverallAverage }}/20</strong>
+      </div>
+    </div>
+
+    @if (teacherEntries.length === 0) {
+      <div class="empty-state card">
+        <span class="icon">📭</span>
+        <h3>Aucune note disponible</h3>
+        <p>Aucune note n'a été saisie pour {{ selectedPeriod }}</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="grade-table">
+          <thead>
+            <tr>
+              <th class="th-subject">Matière</th>
+              <th>{{ gradeConfigService.config().note1Label }} <span class="th-weight">({{ gradeConfigService.config().note1Weight }}%)</span></th>
+              <th>{{ gradeConfigService.config().note2Label }} <span class="th-weight">({{ gradeConfigService.config().note2Weight }}%)</span></th>
+              <th>{{ gradeConfigService.config().examLabel }} <span class="th-weight">({{ gradeConfigService.config().examWeight }}%)</span></th>
+              <th class="th-avg">Moyenne</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of teacherEntries; track entry.id) {
+              @let avg = calcAvg(entry);
+              <tr>
+                <td class="td-subject">{{ entry.subject }}</td>
+                <td class="td-note td-note--ro">{{ entry.note1 !== undefined ? entry.note1 + '/20' : '—' }}</td>
+                <td class="td-note td-note--ro">{{ entry.note2 !== undefined ? entry.note2 + '/20' : '—' }}</td>
+                <td class="td-note td-note--ro">{{ entry.exam !== undefined ? entry.exam + '/20' : '—' }}</td>
+                <td class="td-avg">
+                  <span class="avg-chip" [ngClass]="gradeLabel(avg)" [style.color]="gradeColorHex(avg)">
+                    {{ avg !== null ? avg + '/20' : '—' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   }
 
   <!-- ===== STUDENT / PARENT VIEW ===== -->
-  @if (!auth.hasRole('admin')) {
+  @if (!auth.hasRole('admin') && !auth.hasRole('teacher')) {
 
     <!-- Banner -->
     <div class="grades-banner">
@@ -222,9 +558,9 @@
     <div class="ponder-info">
       <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       Pondération appliquée :
-      {{ gradeConfigService.config().note1Label }} {{ gradeConfigService.config().note1Weight }}%
-      · {{ gradeConfigService.config().note2Label }} {{ gradeConfigService.config().note2Weight }}%
-      · {{ gradeConfigService.config().examLabel }} {{ gradeConfigService.config().examWeight }}%
+      {{ gradeConfigService.config().note1Label }} -> {{ gradeConfigService.config().note1Weight }}%
+      · {{ gradeConfigService.config().note2Label }} -> {{ gradeConfigService.config().note2Weight }}%
+      · {{ gradeConfigService.config().examLabel }} -> {{ gradeConfigService.config().examWeight }}%
     </div>
 
     @if (studentEntries.length === 0) {

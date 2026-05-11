@@ -1,5 +1,5 @@
-export type BookStatus = 'available' | 'borrowed' | 'reserved';
 export type BookCategory = 'roman' | 'science' | 'histoire' | 'mathematiques' | 'litterature' | 'autre';
+export type BookStatus = 'available' | 'unavailable';
 
 export interface Book {
   id: string;
@@ -9,11 +9,7 @@ export interface Book {
   category: BookCategory;
   description: string;
   coverUrl?: string;
+  fileUrl?: string;
   status: BookStatus;
-  borrowedBy?: string;
-  borrowedDate?: Date;
-  returnDate?: Date;
-  totalCopies: number;
-  availableCopies: number;
   year: number;
 }

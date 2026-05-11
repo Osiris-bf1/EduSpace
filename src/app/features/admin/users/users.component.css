@@ -48,14 +48,17 @@
 }
 
 /* ===== STATS ===== */
-.users-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+.users-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+@media (max-width: 768px) { .users-stats { grid-template-columns: repeat(2, 1fr); } }
 .users-stat { background: white; border-radius: var(--radius); border: 1px solid var(--border); border-left: 4px solid; padding: 1.25rem; text-align: center; box-shadow: var(--shadow); }
 .users-stat--student { border-left-color: var(--primary); }
 .users-stat--parent  { border-left-color: var(--success); }
+.users-stat--teacher { border-left-color: var(--info); }
 .users-stat--admin   { border-left-color: var(--warning); }
 .users-stat__num { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
 .users-stat--student .users-stat__num { color: var(--primary); }
 .users-stat--parent  .users-stat__num { color: var(--success); }
+.users-stat--teacher .users-stat__num { color: var(--info); }
 .users-stat--admin   .users-stat__num { color: var(--warning); }
 .users-stat__lbl { font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem; font-weight: 500; }
 

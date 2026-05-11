@@ -13,7 +13,7 @@
   <!-- Tabs -->
   <div class="tabs">
     <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'users'"   (click)="activeTab.set('users')">
-      👥 Utilisateurs <span class="tab-count">{{ stats.students + stats.parents + stats.admins }}</span>
+      👥 Utilisateurs <span class="tab-count">{{ stats.students + stats.parents + stats.admins + stats.teachers }}</span>
     </button>
     <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'classes'" (click)="activeTab.set('classes')">
       🏫 Classes <span class="tab-count">{{ classService.classes().length }}</span>
@@ -36,6 +36,10 @@
         <div class="users-stat__num">{{ stats.parents }}</div>
         <div class="users-stat__lbl">Parents</div>
       </div>
+      <div class="users-stat users-stat--teacher">
+        <div class="users-stat__num">{{ stats.teachers }}</div>
+        <div class="users-stat__lbl">Professeurs</div>
+      </div>
       <div class="users-stat users-stat--admin">
         <div class="users-stat__num">{{ stats.admins }}</div>
         <div class="users-stat__lbl">Admins</div>
@@ -52,11 +56,17 @@
           <input type="email" [(ngModel)]="newUser.email"     class="form-control" placeholder="Email (généré si vide)" />
           <select [(ngModel)]="newUser.role" class="form-control">
             <option value="">Rôle *</option>
-            <option value="student">Élève</option>
-            <option value="parent">Parent</option>
-            <option value="admin">Administrateur</option>
+            <option value="student">🎓 Élève</option>
+            <option value="parent">👨‍👩‍👦 Parent</option>
+            <option value="teacher">🧑‍🏫 Professeur</option>
+            <option value="admin">⚙️ Administrateur</option>
           </select>
-          <input type="text" [(ngModel)]="newUser.class" class="form-control" placeholder="Classe (élèves)" />
+          <select [(ngModel)]="newUser.class" class="form-control">
+            <option value="">— Classe (élèves) —</option>
+            @for (cls of classService.classes(); track cls) {
+              <option [value]="cls">{{ cls }}</option>
+            }
+          </select>
           <input type="tel"  [(ngModel)]="newUser.phone" class="form-control" placeholder="Téléphone" />
         </div>
         <div class="form-footer">
@@ -84,6 +94,7 @@
         <option value="all">Tous les rôles</option>
         <option value="student">Élèves</option>
         <option value="parent">Parents</option>
+        <option value="teacher">Professeurs</option>
         <option value="admin">Admins</option>
       </select>
     </div>
@@ -395,6 +406,7 @@
           <select class="form-control" [(ngModel)]="editDraft.role">
             <option value="student">🎓 Élève</option>
             <option value="parent">👨‍👩‍👦 Parent</option>
+            <option value="teacher">🧑‍🏫 Professeur</option>
             <option value="admin">⚙️ Administrateur</option>
           </select>
         </div>

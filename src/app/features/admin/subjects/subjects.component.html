@@ -1,0 +1,223 @@
+<div class="subjects-page">
+
+  <app-page-header title="Matières" [subtitle]="subjects.length + ' matière(s) configurée(s)'">
+    <button header-actions (click)="showCreateModal = true" class="btn btn-primary">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Nouvelle matière
+    </button>
+  </app-page-header>
+
+  <!-- Table -->
+  @if (subjects.length > 0) {
+    <div class="table-wrap">
+      <table class="subjects-table">
+        <thead>
+          <tr>
+            <th>Matière</th>
+            <th class="th-center">Coefficient</th>
+            <th>Professeur</th>
+            <th>Classes</th>
+            <th class="th-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (subject of subjects; track subject.id) {
+            <tr>
+              <td class="td-name">{{ subject.name }}</td>
+              <td class="td-center">
+                <span class="coef-chip">× {{ subject.coefficient }}</span>
+              </td>
+              <td class="td-teacher">
+                @if (subject.teacherName || subject.teacherId) {
+                  <span class="teacher-chip">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    {{ subject.teacherName ?? getTeacherName(subject.teacherId) }}
+                  </span>
+                } @else {
+                  <span class="td-empty">Non assigné</span>
+                }
+              </td>
+              <td class="td-classes">
+                @if (subject.classNames.length > 0) {
+                  <div class="classes-chips">
+                    @for (cls of subject.classNames; track cls) {
+                      <span class="class-chip">{{ cls }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="td-empty">Aucune classe</span>
+                }
+              </td>
+              <td class="td-actions">
+                <button (click)="openCoefModal(subject)" class="btn-action" title="Modifier le coefficient">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
+                </button>
+                <button (click)="openTeacherModal(subject)" class="btn-action" title="Assigner un professeur">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                </button>
+                <button (click)="openClassesModal(subject)" class="btn-action" title="Assigner des classes">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 00-1-1h-2a1 1 0 00-1 1v5m4 0H9"/></svg>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty-state card">
+      <span class="icon">📚</span>
+      <h3>Aucune matière configurée</h3>
+      <p>Commencez par créer votre première matière.</p>
+      <button (click)="showCreateModal = true" class="btn btn-primary" style="margin-top:1rem">
+        Créer une matière
+      </button>
+    </div>
+  }
+
+  <!-- ===== MODAL : Créer une matière ===== -->
+  <app-modal
+    [show]="showCreateModal"
+    icon="📚"
+    title="Nouvelle matière"
+    [wide]="true"
+    (closed)="closeCreateModal()">
+    <div modal-body>
+      <div class="modal-form">
+        <div class="modal-form__grid">
+          <div class="mf-field mf-field--full">
+            <label class="mf-label">Nom <span class="mf-req">*</span></label>
+            <input type="text" [(ngModel)]="newName" class="form-control" placeholder="Ex : Mathématiques" />
+          </div>
+          <div class="mf-field">
+            <label class="mf-label">Coefficient</label>
+            <input type="number" [(ngModel)]="newCoefficient" class="form-control" min="0.5" max="10" step="0.5" />
+          </div>
+          <div class="mf-field">
+            <label class="mf-label">Professeur <span class="mf-opt">(optionnel)</span></label>
+            <select [(ngModel)]="newTeacherId" class="form-control">
+              <option value="">— Sélectionner —</option>
+              @for (t of teachers; track t.id) {
+                <option [value]="t.id">{{ t.firstName }} {{ t.lastName }}</option>
+              }
+            </select>
+          </div>
+          <div class="mf-field mf-field--full">
+            <label class="mf-label">Classes <span class="mf-opt">(optionnel)</span></label>
+            <div class="class-input-row">
+              <input type="text" [(ngModel)]="newClassInput" class="form-control"
+                placeholder="Ex : 6ème A" (keydown.enter)="$event.preventDefault(); addNewClass()" />
+              <button type="button" (click)="addNewClass()" class="btn btn-secondary">Ajouter</button>
+            </div>
+            @if (newClassNames.length > 0) {
+              <div class="chips-row">
+                @for (cls of newClassNames; track cls) {
+                  <span class="class-chip class-chip--removable">
+                    {{ cls }}
+                    <button type="button" (click)="removeNewClass(cls)" class="chip-remove">✕</button>
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    <div modal-footer>
+      <button (click)="closeCreateModal()" class="btn btn-secondary">Annuler</button>
+      <button (click)="createSubject()" class="btn btn-primary" [disabled]="!newName.trim()">
+        Créer la matière
+      </button>
+    </div>
+  </app-modal>
+
+  <!-- ===== MODAL : Modifier le coefficient ===== -->
+  <app-modal
+    [show]="showCoefModal && !!coefSubject"
+    icon="×"
+    [title]="'Coefficient — ' + (coefSubject?.name ?? '')"
+    (closed)="closeCoefModal()">
+    <div modal-body>
+      @if (coefSubject) {
+        <p class="modal__info">Modifier le coefficient de pondération pour <strong>{{ coefSubject.name }}</strong>.</p>
+        <div class="mf-field" style="max-width:160px">
+          <label class="mf-label">Coefficient</label>
+          <input type="number" [(ngModel)]="editCoefficient" class="form-control" min="0.5" max="10" step="0.5" />
+        </div>
+      }
+    </div>
+    <div modal-footer>
+      <button (click)="closeCoefModal()" class="btn btn-secondary">Annuler</button>
+      <button (click)="saveCoefficient()" class="btn btn-primary" [disabled]="editCoefficient <= 0">
+        Enregistrer
+      </button>
+    </div>
+  </app-modal>
+
+  <!-- ===== MODAL : Assigner un professeur ===== -->
+  <app-modal
+    [show]="showTeacherModal && !!teacherSubject"
+    icon="👤"
+    [title]="'Professeur — ' + (teacherSubject?.name ?? '')"
+    (closed)="closeTeacherModal()">
+    <div modal-body>
+      @if (teacherSubject) {
+        <p class="modal__info">Sélectionner le professeur responsable de <strong>{{ teacherSubject.name }}</strong>.</p>
+        <div class="mf-field">
+          <label class="mf-label">Professeur <span class="mf-req">*</span></label>
+          <select [(ngModel)]="editTeacherId" class="form-control">
+            <option value="">— Sélectionner —</option>
+            @for (t of teachers; track t.id) {
+              <option [value]="t.id">{{ t.firstName }} {{ t.lastName }}</option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+    <div modal-footer>
+      <button (click)="closeTeacherModal()" class="btn btn-secondary">Annuler</button>
+      <button (click)="saveTeacher()" class="btn btn-primary" [disabled]="!editTeacherId">
+        Assigner
+      </button>
+    </div>
+  </app-modal>
+
+  <!-- ===== MODAL : Assigner des classes ===== -->
+  <app-modal
+    [show]="showClassesModal && !!classesSubject"
+    icon="🏫"
+    [title]="'Classes — ' + (classesSubject?.name ?? '')"
+    [wide]="true"
+    (closed)="closeClassesModal()">
+    <div modal-body>
+      @if (classesSubject) {
+        <p class="modal__info">Gérer les classes assignées à <strong>{{ classesSubject.name }}</strong>.</p>
+        <div class="mf-field">
+          <label class="mf-label">Ajouter une classe</label>
+          <div class="class-input-row">
+            <input type="text" [(ngModel)]="editClassInput" class="form-control"
+              placeholder="Ex : 5ème B" (keydown.enter)="$event.preventDefault(); addEditClass()" />
+            <button type="button" (click)="addEditClass()" class="btn btn-secondary">Ajouter</button>
+          </div>
+        </div>
+        @if (editClassNames.length > 0) {
+          <div class="chips-row" style="margin-top:0.75rem">
+            @for (cls of editClassNames; track cls) {
+              <span class="class-chip class-chip--removable">
+                {{ cls }}
+                <button type="button" (click)="removeEditClass(cls)" class="chip-remove">✕</button>
+              </span>
+            }
+          </div>
+        } @else {
+          <p class="td-empty" style="margin-top:0.75rem">Aucune classe assignée.</p>
+        }
+      }
+    </div>
+    <div modal-footer>
+      <button (click)="closeClassesModal()" class="btn btn-secondary">Annuler</button>
+      <button (click)="saveClasses()" class="btn btn-primary">Enregistrer</button>
+    </div>
+  </app-modal>
+
+</div>

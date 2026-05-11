@@ -1,0 +1,246 @@
+<div class="bulletins-page">
+
+  <app-page-header title="Bulletins scolaires" [subtitle]="'Année ' + selectedSchoolYear">
+    <select header-actions [(ngModel)]="selectedPeriod" (ngModelChange)="onPeriodChange()"
+      class="form-control" style="width:auto">
+      @for (p of periods; track p) { <option [value]="p">{{ p }}</option> }
+    </select>
+  </app-page-header>
+
+  <!-- ===== ADMIN / TEACHER VIEW ===== -->
+  @if (auth.hasRole('admin', 'teacher')) {
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'classe'" (click)="activeTab.set('classe')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 00-1-1h-2a1 1 0 00-1 1v5m4 0H9"/></svg>
+        Vue classe
+        @if (classStudentCount() > 0) {
+          <span class="tab-count">{{ classStudentCount() }}</span>
+        }
+      </button>
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'eleve'" (click)="activeTab.set('eleve')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10a4 4 0 100-8 4 4 0 000 8zm0 2a8 8 0 00-8 8h16a8 8 0 00-8-8z"/></svg>
+        Téléchargement PDF
+      </button>
+    </div>
+
+    <!-- Tab : Vue classe -->
+    @if (activeTab() === 'classe') {
+
+      <div class="class-toolbar">
+        <div class="class-toolbar__left">
+          <label class="form-label" style="margin:0;white-space:nowrap">Classe :</label>
+          <select [(ngModel)]="selectedClass" (ngModelChange)="loadClassBulletin()" class="form-control" style="width:auto">
+            @for (cls of availableClasses; track cls) {
+              <option [value]="cls">{{ cls }}</option>
+            }
+          </select>
+        </div>
+        @if (classStudentCount() > 0) {
+          <div class="class-toolbar__stats">
+            <span class="stat-chip">
+              <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
+              {{ classStudentCount() }} élève(s)
+            </span>
+            <span class="stat-chip">
+              <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              Moy. classe : <strong [style.color]="gradeColor(classAverage())">{{ classAverage() }}/20</strong>
+            </span>
+          </div>
+        }
+      </div>
+
+      @if (bulletinService.loading()) {
+        <div class="loading-state">Chargement des bulletins…</div>
+      } @else if (!bulletinService.classBulletin() || classStudentCount() === 0) {
+        <div class="empty-state card">
+          <span class="icon">📝</span>
+          <h3>Aucun bulletin disponible</h3>
+          <p>Sélectionnez une classe et un trimestre pour afficher les bulletins.</p>
+        </div>
+      } @else {
+        <div class="school-year-row">
+          <label class="form-label" style="margin:0">Année scolaire :</label>
+          <select [(ngModel)]="selectedSchoolYear" class="form-control" style="width:auto">
+            @for (y of schoolYears; track y) { <option [value]="y">{{ y }}</option> }
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="bulletin-table">
+            <thead>
+              <tr>
+                <th>Élève</th>
+                <th>Classe</th>
+                <th class="th-center">Moyenne générale</th>
+                <th class="th-center">Matières</th>
+                <th class="th-center">PDF</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (student of bulletinService.classBulletin()!.students; track student.studentId) {
+                <tr>
+                  <td class="td-name">{{ student.studentName }}</td>
+                  <td class="td-class">{{ student.schoolClass }}</td>
+                  <td class="td-center">
+                    <span class="avg-chip" [ngClass]="gradeLabel(student.overallAverage)"
+                      [style.color]="gradeColor(student.overallAverage)">
+                      {{ student.overallAverage }}/20
+                    </span>
+                  </td>
+                  <td class="td-center">{{ student.subjects.length }}</td>
+                  <td class="td-center">
+                    <button class="btn-pdf"
+                      [disabled]="downloadingId() === student.studentId"
+                      (click)="downloadPdf(student.studentId, student.studentName)">
+                      @if (downloadingId() === student.studentId) {
+                        <svg class="spin" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                      } @else {
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                      }
+                      PDF
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    <!-- Tab : Téléchargement PDF individuel -->
+    @if (activeTab() === 'eleve') {
+      <div class="pdf-panel card">
+        <h3 class="pdf-panel__title">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Télécharger le bulletin d'un élève
+        </h3>
+        <div class="pdf-panel__form">
+          <div class="pdf-field">
+            <label class="form-label">Élève</label>
+            <select [(ngModel)]="selectedStudentId" class="form-control">
+              @for (s of availableStudents; track s.id) {
+                <option [value]="s.id">{{ s.firstName }} {{ s.lastName }}{{ s.class ? ' — ' + s.class : '' }}</option>
+              }
+            </select>
+          </div>
+          <div class="pdf-field">
+            <label class="form-label">Trimestre</label>
+            <select [(ngModel)]="selectedPeriod" class="form-control">
+              @for (p of periods; track p) { <option [value]="p">{{ p }}</option> }
+            </select>
+          </div>
+          <div class="pdf-field">
+            <label class="form-label">Année scolaire</label>
+            <select [(ngModel)]="selectedSchoolYear" class="form-control">
+              @for (y of schoolYears; track y) { <option [value]="y">{{ y }}</option> }
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:1.25rem"
+          [disabled]="!selectedStudentId || downloadingId() === selectedStudentId"
+          (click)="downloadStudentPdf()">
+          @if (downloadingId() === selectedStudentId) {
+            <svg class="spin" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Génération…
+          } @else {
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Télécharger le PDF
+          }
+        </button>
+      </div>
+    }
+  }
+
+  <!-- ===== STUDENT / PARENT VIEW ===== -->
+  @if (!auth.hasRole('admin') && !auth.hasRole('teacher')) {
+
+    @let bulletin = bulletinService.studentBulletin();
+
+    @if (bulletinService.loading()) {
+      <div class="loading-state">Chargement du bulletin…</div>
+    } @else if (!bulletin) {
+      <div class="empty-state card">
+        <span class="icon">📝</span>
+        <h3>Bulletin non disponible</h3>
+        <p>Le bulletin pour {{ selectedPeriod }} n'est pas encore disponible.</p>
+      </div>
+    } @else {
+
+      <!-- Student bulletin header -->
+      <div class="bulletin-banner">
+        <div>
+          <div class="bulletin-banner__name">{{ bulletin.studentName }}</div>
+          <div class="bulletin-banner__meta">{{ bulletin.schoolClass }} · {{ bulletin.period }}</div>
+        </div>
+        <div class="bulletin-banner__avg">
+          <div class="bulletin-banner__avg-label">Moyenne générale</div>
+          <div class="bulletin-banner__avg-val" [style.color]="gradeColor(bulletin.overallAverage)">
+            {{ bulletin.overallAverage }}/20
+          </div>
+        </div>
+        <span class="bulletin-banner__deco">📝</span>
+      </div>
+
+      <!-- Subjects -->
+      <div class="subject-cards">
+        @for (s of bulletin.subjects; track s.subject) {
+          <div class="subject-card">
+            <div class="subject-card__header">
+              <span class="subject-card__name">{{ s.subject }}</span>
+              @if (s.teacher) {
+                <span class="subject-card__teacher">{{ s.teacher }}</span>
+              }
+              @if (s.average !== null) {
+                <span class="avg-chip" [ngClass]="gradeLabel(s.average)" [style.color]="gradeColor(s.average)">
+                  Moy. {{ s.average }}/20
+                </span>
+              }
+            </div>
+            <div class="subject-card__notes">
+              <div class="note-item">
+                <span class="note-item__label">Devoir 1</span>
+                <span class="note-item__val" [style.color]="gradeColor(s.note1 !== undefined ? s.note1 : null)">
+                  {{ s.note1 !== undefined ? s.note1 + '/20' : '—' }}
+                </span>
+              </div>
+              <div class="note-item">
+                <span class="note-item__label">Devoir 2</span>
+                <span class="note-item__val" [style.color]="gradeColor(s.note2 !== undefined ? s.note2 : null)">
+                  {{ s.note2 !== undefined ? s.note2 + '/20' : '—' }}
+                </span>
+              </div>
+              <div class="note-item">
+                <span class="note-item__label">Examen</span>
+                <span class="note-item__val" [style.color]="gradeColor(s.exam !== undefined ? s.exam : null)">
+                  {{ s.exam !== undefined ? s.exam + '/20' : '—' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- PDF download -->
+      <div class="pdf-download-row">
+        <label class="form-label" style="margin:0">Année scolaire :</label>
+        <select [(ngModel)]="selectedSchoolYear" class="form-control" style="width:auto">
+          @for (y of schoolYears; track y) { <option [value]="y">{{ y }}</option> }
+        </select>
+        <button class="btn btn-primary"
+          [disabled]="downloadingId() === targetStudentId"
+          (click)="downloadPdf(targetStudentId, bulletin.studentName)">
+          @if (downloadingId() === targetStudentId) {
+            <svg class="spin" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Génération…
+          } @else {
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Télécharger mon bulletin (PDF)
+          }
+        </button>
+      </div>
+    }
+  }
+</div>

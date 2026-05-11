@@ -33,17 +33,18 @@ export class LayoutComponent implements OnInit {
   collapsedGroups = signal<Set<string>>(new Set());
 
   navItems: NavItem[] = [
-    { label: 'Tableau de bord', icon: '🏠', route: '/app/dashboard',     roles: ['student', 'parent', 'admin'] },
-    { label: 'Emploi du temps', icon: '📅', route: '/app/schedule',      roles: ['student', 'parent', 'admin'], group: 'Scolarité' },
-    { label: 'Notes',           icon: '📊', route: '/app/grades',        roles: ['student', 'parent', 'admin'], group: 'Scolarité' },
-    { label: 'Absences',        icon: '📋', route: '/app/absences',      roles: ['student', 'parent', 'admin'], group: 'Scolarité' },
-    { label: 'Bibliothèque',    icon: '📚', route: '/app/library',       roles: ['student', 'admin'],           group: 'Ressources' },
-    { label: 'Documents',       icon: '📄', route: '/app/documents',     roles: ['student', 'parent', 'admin'], group: 'Ressources' },
-    { label: 'Paiements',       icon: '💳', route: '/app/payments',      roles: ['student', 'parent', 'admin'], group: 'Finance' },
-    { label: 'Messagerie',      icon: '✉️', route: '/app/messages',      roles: ['student', 'parent', 'admin'], group: 'Communication', badge: () => this.unreadCount() },
-    { label: 'Utilisateurs',    icon: '👥', route: '/app/admin/users',   roles: ['admin'],                      group: 'Administration' },
-    { label: 'Portail public',  icon: '🌐', route: '/app/admin/landing', roles: ['admin'],                      group: 'Administration' },
-    { label: 'Messages',        icon: '📬', route: '/app/admin/contact', roles: ['admin'],                      group: 'Administration', badge: () => this.contactUnreadCount() },
+    { label: 'Tableau de bord', icon: '🏠', route: '/app/dashboard',        roles: ['student', 'parent', 'admin', 'teacher'] },
+    { label: 'Emploi du temps', icon: '📅', route: '/app/schedule',         roles: ['student', 'parent', 'admin', 'teacher'], group: 'Scolarité' },
+    { label: 'Notes',           icon: '📊', route: '/app/grades',           roles: ['student', 'parent', 'admin', 'teacher'], group: 'Scolarité' },
+    { label: 'Absences',        icon: '📋', route: '/app/absences',         roles: ['student', 'parent', 'admin'], group: 'Scolarité' },
+    { label: 'Bibliothèque',    icon: '📚', route: '/app/library',          roles: ['student', 'admin'],           group: 'Ressources' },
+    { label: 'Documents',       icon: '📄', route: '/app/documents',        roles: ['student', 'parent', 'admin'], group: 'Ressources' },
+    { label: 'Paiements',       icon: '💳', route: '/app/payments',         roles: ['student', 'parent', 'admin'], group: 'Finance' },
+    { label: 'Messagerie',      icon: '✉️', route: '/app/messages',         roles: ['student', 'parent', 'admin', 'teacher'], group: 'Communication', badge: () => this.unreadCount() },
+    { label: 'Utilisateurs',    icon: '👥', route: '/app/admin/users',      roles: ['admin'], group: 'Administration' },
+    { label: 'Portail public',  icon: '🌐', route: '/app/admin/landing',    roles: ['admin'], group: 'Administration' },
+    { label: 'Messages',        icon: '📬', route: '/app/admin/contact',    roles: ['admin'], group: 'Administration', badge: () => this.contactUnreadCount() },
+    { label: 'Paramètres',      icon: '⚙️', route: '/app/admin/settings',  roles: ['admin'], group: 'Administration' },
   ];
 
   constructor(
@@ -111,12 +112,12 @@ export class LayoutComponent implements OnInit {
   }
 
   get roleLabel(): string {
-    const map: Record<string, string> = { student: 'Élève', parent: 'Parent', admin: 'Administrateur' };
+    const map: Record<string, string> = { student: 'Élève', parent: 'Parent', admin: 'Administrateur', teacher: 'Professeur' };
     return map[this.auth.role ?? ''] ?? '';
   }
 
   get roleColor(): string {
-    const map: Record<string, string> = { student: 'bg-indigo-500', parent: 'bg-emerald-500', admin: 'bg-amber-500' };
+    const map: Record<string, string> = { student: 'bg-indigo-500', parent: 'bg-emerald-500', admin: 'bg-amber-500', teacher: 'bg-violet-500' };
     return map[this.auth.role ?? ''] ?? 'bg-gray-500';
   }
 

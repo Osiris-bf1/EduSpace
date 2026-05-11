@@ -17,3 +17,11 @@ export const adminGuard: CanActivateFn = () => {
   router.navigate(['/app/dashboard']);
   return false;
 };
+
+export const teacherGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (auth.hasRole('admin', 'teacher')) return true;
+  router.navigate(['/app/dashboard']);
+  return false;
+};

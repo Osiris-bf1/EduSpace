@@ -156,6 +156,21 @@ ul, ol { list-style: none; }
   box-shadow: 0 0 0 3px rgba(74,122,53,0.12);
 }
 .form-control::placeholder { color: var(--text-muted); }
+
+select.form-control {
+  cursor: pointer;
+  padding-right: 2.25rem;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2388a48c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 14px 14px;
+}
+select.form-control:focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%234a7a35' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
 .form-label {
   display: block;
   font-size: 0.875rem;
@@ -263,6 +278,7 @@ ul, ol { list-style: none; }
 .avatar-student { background: linear-gradient(135deg, #5aaa68, #3a7d44); }
 .avatar-parent  { background: linear-gradient(135deg, #10b981, #059669); }
 .avatar-admin   { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.avatar-teacher { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
 
 /* ===================== PROGRESS BAR ===================== */
 .progress {

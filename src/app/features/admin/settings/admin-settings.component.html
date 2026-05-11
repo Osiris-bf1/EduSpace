@@ -1,0 +1,60 @@
+<div class="settings-page">
+
+  <app-page-header title="Paramètres" subtitle="Administration de l'école"></app-page-header>
+
+  <div class="settings-section card">
+    <div class="settings-section__header">
+      <div class="settings-section__icon">🏫</div>
+      <div>
+        <h3 class="settings-section__title">Logo de l'école</h3>
+        <p class="settings-section__desc">Uploadez le logo affiché sur les bulletins et le portail public. Formats acceptés : PNG, JPG, SVG (max 5 Mo).</p>
+      </div>
+    </div>
+
+    <div class="logo-upload-area" [class.logo-upload-area--has-preview]="previewUrl()">
+      @if (previewUrl()) {
+        <div class="logo-preview">
+          <img [src]="previewUrl()!" alt="Aperçu du logo" class="logo-preview__img" />
+          <button class="logo-preview__remove" (click)="clearPreview()" title="Supprimer">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      } @else {
+        <label class="logo-drop-zone" for="logo-input">
+          <svg width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24" class="logo-drop-zone__icon"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span class="logo-drop-zone__text">Cliquez pour choisir une image</span>
+          <span class="logo-drop-zone__hint">PNG, JPG, SVG · max 5 Mo</span>
+        </label>
+      }
+      <input id="logo-input" type="file" accept="image/*" class="file-input-hidden" (change)="onFileSelected($event)" />
+    </div>
+
+    @if (error()) {
+      <div class="alert-error">{{ error() }}</div>
+    }
+    @if (success()) {
+      <div class="alert-success">✓ Logo mis à jour avec succès !</div>
+    }
+
+    <div class="settings-section__actions">
+      @if (!previewUrl()) {
+        <label for="logo-input" class="btn btn-secondary btn-file-trigger">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Choisir une image
+        </label>
+      } @else {
+        <button class="btn btn-secondary" (click)="clearPreview()">Annuler</button>
+        <button class="btn btn-primary" [disabled]="uploading()" (click)="upload()">
+          @if (uploading()) {
+            <svg class="spin" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Envoi en cours…
+          } @else {
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Enregistrer le logo
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+</div>

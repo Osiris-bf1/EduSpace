@@ -86,21 +86,22 @@ export class AdminUsersComponent implements OnInit {
       students: all.filter(u => u.role === 'student').length,
       parents:  all.filter(u => u.role === 'parent').length,
       admins:   all.filter(u => u.role === 'admin').length,
+      teachers: all.filter(u => u.role === 'teacher').length,
     };
   }
 
   roleLabel(role: string): string {
-    const map: Record<string, string> = { student: 'Élève', parent: 'Parent', admin: 'Administrateur' };
+    const map: Record<string, string> = { student: 'Élève', parent: 'Parent', admin: 'Administrateur', teacher: 'Professeur' };
     return map[role] ?? role;
   }
 
   roleBadge(role: string): string {
-    const map: Record<string, string> = { student: 'badge-primary', parent: 'badge-success', admin: 'badge-warning' };
+    const map: Record<string, string> = { student: 'badge-primary', parent: 'badge-success', admin: 'badge-warning', teacher: 'badge-info' };
     return map[role] ?? 'badge-info';
   }
 
   roleAvatar(role: string): string {
-    const map: Record<string, string> = { student: '🎓', parent: '👨‍👩‍👦', admin: '⚙️' };
+    const map: Record<string, string> = { student: '🎓', parent: '👨‍👩‍👦', admin: '⚙️', teacher: '🧑‍🏫' };
     return map[role] ?? '👤';
   }
 
