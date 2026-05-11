@@ -65,17 +65,23 @@ export class AbsenceService {
     );
   }
 
-  validateJustification(id: string): Observable<void> {
-    return this.http.post<Absence>(`${environment.apiUrl}/absences/${id}/justification/validate`, {}).pipe(
+  validateJustification(id: string, comment?: string): Observable<void> {
+    return this.http.post<Absence>(`${environment.apiUrl}/absences/${id}/justification/validate`, { comment }).pipe(
       tap(updated => this._absences.update(list => list.map(a => a.id === id ? updated : a))),
       map(() => void 0)
     );
   }
 
-  rejectJustification(id: string): Observable<void> {
-    return this.http.post<Absence>(`${environment.apiUrl}/absences/${id}/justification/reject`, {}).pipe(
+  rejectJustification(id: string, comment?: string): Observable<void> {
+    return this.http.post<Absence>(`${environment.apiUrl}/absences/${id}/justification/reject`, { comment }).pipe(
       tap(updated => this._absences.update(list => list.map(a => a.id === id ? updated : a))),
       map(() => void 0)
     );
+  }
+
+  downloadJustificationFile(id: string): Observable<Blob> {
+    return this.http.get(`${environment.apiUrl}/absences/${id}/justification/file`, {
+      responseType: 'blob',
+    });
   }
 }
